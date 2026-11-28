@@ -296,15 +296,7 @@ PD_API void ColorPicker::Draw() {
                                    Color(0, 0, 0, 0), Color(0, 0, 0),
                                    Color(0, 0, 0));
     fvec2 sp(rSV.x + s * rSV.z, rSV.y + (1.f - v) * rSV.w);
-    fvec4 cr = rSV;
-    if (pCLipRectUsed) {
-      float x0 = std::max(cr.x, pClipRect.x);
-      float y0 = std::max(cr.y, pClipRect.y);
-      float x1 = std::min(cr.x + cr.z, pClipRect.x + pClipRect.z);
-      float y1 = std::min(cr.y + cr.w, pClipRect.y + pClipRect.w);
-      cr = fvec4(x0, y0, std::max(x1 - x0, 0.f), std::max(y1 - y0, 0.f));
-    }
-    list->PushClipRect(cr);
+    list->PushClipRect(rSV);
     list->DrawCircle(sp, 5.f, Color(0, 0, 0), 16, 2, LiDrawFlags_AA);
     list->DrawCircle(sp, 4.f, Color(255, 255, 255), 16, 1, LiDrawFlags_AA);
     list->PopClipRect();

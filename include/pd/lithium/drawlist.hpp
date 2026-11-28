@@ -136,7 +136,20 @@ class PD_API Drawlist {
   void PrimTriangle(Command& cmd, const fvec2& a, const fvec2& b,
                     const fvec2& c, const PD::Color& color);
 
-  void PushClipRect(const fvec4& r) { pClipRects.push_back(r); }
+
+  void PushClipRect(const fvec4& r, bool intersect = true) {
+    if (!intersect || pClipRects.empty()) {
+      pClipRects.push_back(r);
+      return;
+    }
+    const fvec4& c = pClipRects.back();
+    float x0 = std::max(r.x, c.x);
+    float y0 = std::max(r.y, c.y);
+    float x1 = std::min(r.x + r.z, c.x + c.z);
+    float y1 = std::min(r.y + r.w, c.y + c.w);
+    pClipRects.push_back(
+        fvec4(x0, y0, std::max(x1 - x0, 0.f), std::max(y1 - y0, 0.f)));
+  }
   void PopClipRect() {
     if (!pClipRects.empty()) pClipRects.pop_back();
   }
