@@ -109,7 +109,7 @@ struct GfxCitro3D::Impl {
       C3D_TexEnvFunc(env1, C3D_RGB, GPU_REPLACE);
 
       C3D_TexEnvSrc(env1, C3D_Alpha, GPU_PREVIOUS, GPU_PRIMARY_COLOR);
-      C3D_TexEnvOpAlpha(env, GPU_TEVOP_A_SRC_ALPHA, GPU_TEVOP_A_SRC_ALPHA);
+      C3D_TexEnvOpAlpha(env1, GPU_TEVOP_A_SRC_ALPHA, GPU_TEVOP_A_SRC_ALPHA);
       C3D_TexEnvFunc(env1, C3D_Alpha, GPU_MODULATE);
     } else {
       switch (CurrentTex->fmt) {
@@ -219,7 +219,7 @@ Li::Texture GfxCitro3D::LoadTexture(const std::vector<PD::u8>& pixels, int w,
             1.0 - ((float)h / (float)tex_size.y));
 
   // Texture Setup
-  auto fltr = (filter == TextureFilter::Linear ? GPU_NEAREST : GPU_LINEAR);
+  auto fltr = (filter == TextureFilter::Linear ? GPU_LINEAR : GPU_NEAREST);
   auto tex_fmt = impl->TextureTranslateFormat(type);
   auto tex = new C3D_Tex;
   C3D_TexInit(tex, (u16)tex_size.x, (u16)tex_size.y, tex_fmt);
