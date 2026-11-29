@@ -54,11 +54,13 @@ PD_API void Slider<T>::HandleInput() {
           this->GetID(),
           fvec4(FinalPos() + fvec2(2, 0), fvec2(width, GetSize().y)))) {
     if (!io->InputHandler.DragReleasedAW) {
-      *data = std::clamp(
-          T(max *
-            (std::clamp(io->InputHandler.DragLastPosition.x - xps, 0.f, width) /
-             width)),
-          this->min, this->max);
+      float t = std::clamp(
+          (io->InputHandler.DragLastPosition.x - xps - slw * 0.5f) /
+              std::max(width - slw, 1.f),
+          0.f, 1.f);
+      double range = (double)this->max - (double)this->min;
+      *data = std::clamp(T((double)this->min + range * t), this->min,
+                         this->max);
     }
   }
   inp_done = true;
@@ -99,10 +101,11 @@ PD_API void Slider<T>::Draw() {
 template <typename T>
 PD_API void Slider<T>::Update() {
   // Assert(io.get(), "Did you run Container::Init correctly?");
-  //  Probably need to find a faster solution (caching sizes calculated here)
-  slw = std::clamp(static_cast<float>(width / max), 3.f, width);
-  slp = static_cast<float>((float)*data / (float)max) * (width - slw);
-  fvec2 tdim = io->Font->GetTextBounds(label.c_str(), io->FontScale);
+  double range = (double)max - (double)min;
+  slw = std::clamp(static_cast<float>(width / range), 3.f, width);
+  float t = range > 0.0 ? (float)(((double)*data - (double)min) / range) : 0.f;
+  slp = std::clamp(t, 0.f, 1.f) * (width - slw);
+  tdim = tdim1 * io->FontScale;
 
   this->SetSize(
       fvec2(width + tdim.x + io->ItemSpace.x * 2, tdim.y + io->FramePadding.y));

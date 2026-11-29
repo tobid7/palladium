@@ -50,7 +50,6 @@ PD_API void UI7::IO::Update() {
   Framerate = 1000.f / Delta;
   DrawlistRegestry.clear();
   DrawlistRegestry.push_front(std::make_pair("CtxBackList", &Back));
-  if (Font) ItemRowHeight = FontScale * Font->PixelHeight;
   // RegisterDrawList("CtxBackList", Back);
   NumIndices = FDL.GetNumIndices();
   NumVertices = FDL.GetNumVertices();

@@ -140,6 +140,7 @@ PD_API void ColorEdit::Draw() {
 }
 
 PD_API void ColorEdit::Update() {
+  tdim = tdim1 * io->FontScale;
   this->SetSize(
       fvec2(tdim.x + io->ItemSpace.x + io->ItemRowHeight, io->ItemRowHeight));
 }

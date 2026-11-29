@@ -45,7 +45,7 @@ class PD_API Button : public Container {
    */
   Button(const std::string& label, UI7::IO& io) {
     this->label = label;
-    this->tdim = io.Font->GetTextBounds(label.c_str(), io.FontScale);
+    this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~Button() = default;
 
@@ -66,6 +66,7 @@ class PD_API Button : public Container {
   void Update() override;
 
  private:
+  fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
   fvec2 tdim;                        ///< Text size
   UI7Color color = UI7Color_Button;  ///< current button color
   std::string label;                 ///< Label of the Button

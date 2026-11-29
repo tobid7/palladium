@@ -299,6 +299,7 @@ PD_API void Layout::HandleScrolling() {
 }
 
 PD_API void Layout::Update() {
+  DrawList.SetFontscale(IO.FontScale);
   if (Size == fvec2(0.f)) {
     Size = fvec2(MaxPosition) + IO.MenuPadding * 2;
   }

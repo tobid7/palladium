@@ -340,6 +340,7 @@ int main(int argc, char** argv) {
     }
     if (auto m = ui7.BeginMenu("LI DBG INFO", UI7MenuFlags_AlwaysAutoSize)) {
       m->Checkbox("Show Test Menu", pTestWin);
+      m->Slider("Fontscale", &ui7.GetIO().FontScale, 0.4f, 4.f, 2);
       m->PushFont(&debug_font);
       m->Label("Gfx Driver: {}", PD::Gfx::GetDriverName());
       m->Separator();

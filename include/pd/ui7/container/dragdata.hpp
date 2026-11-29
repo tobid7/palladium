@@ -58,7 +58,7 @@ class PD_API DragData : public Container {
     this->max = max;
     this->step = step;
     this->precision = precision;
-    this->tdim = io.Font->GetTextBounds(label.c_str(), io.FontScale);
+    this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~DragData() = default;
 
@@ -77,6 +77,7 @@ class PD_API DragData : public Container {
   void Update() override;
 
  private:
+  fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
   fvec2 tdim;         ///< Text size
   std::string label;  ///< Label of the Button
   T* data;

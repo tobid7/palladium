@@ -109,6 +109,7 @@ PD_API void DragData<T>::Update() {
   // Assert(io.get(), "Did you run Container::Init correctly?");
   //  Probably need to find a faster solution (caching sizes calculated here)
   list->SetFont(GetFont());
+  tdim = tdim1 * io->FontScale;
   float off_x = 0;
   for (size_t i = 0; i < elm_count; i++) {
     std::string p;

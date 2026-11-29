@@ -63,6 +63,7 @@ PD_API void Button::Draw() {
 
 PD_API void Button::Update() {
   // Assert(io.get(), "Did you run Container::Init correctly?");
+  tdim = tdim1 * io->FontScale;
   this->SetSize(tdim + io->FramePadding);
 }
 }  // namespace UI7

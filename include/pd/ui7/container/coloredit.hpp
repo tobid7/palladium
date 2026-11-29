@@ -36,7 +36,7 @@ class PD_API ColorEdit : public Container {
   ColorEdit(const std::string& label, u32* color, UI7::IO& io) {
     this->label = label;
     this->color_ref = color;
-    this->tdim = io.Font->GetTextBounds(label.c_str(), io.FontScale);
+    this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~ColorEdit() = default;
 
@@ -54,6 +54,7 @@ class PD_API ColorEdit : public Container {
   u32& Backup() { return backup; }
 
  private:
+  fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
   fvec2 tdim;
   u32* color_ref = nullptr;
   u32 backup = 0;

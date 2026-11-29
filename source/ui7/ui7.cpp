@@ -61,6 +61,8 @@ PD_API Menu* Context::BeginMenu(const ID& id, UI7MenuFlags flags, bool* pShow) {
     PDERR("UI7: Menu {} already exists!", id.GetName());
     return nullptr;
   }
+  // Needs to be valid before anything gets set up!!!
+  if (pIO.Font) pIO.ItemRowHeight = pIO.FontScale * pIO.Font->PixelHeight;
   pCurrent = pGetOrCreateMenu(id);
   this->pCurrent->pIsShown = pShow;
   if (pCurrent->pIsShown != nullptr) {

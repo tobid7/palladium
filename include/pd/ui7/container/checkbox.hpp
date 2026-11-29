@@ -44,7 +44,7 @@ class PD_API Checkbox : public Container {
   Checkbox(const std::string& label, bool& usr_ref, UI7::IO& io)
       : usr_ref(usr_ref) {
     this->label = label;
-    this->tdim = io.Font->GetTextBounds(label.c_str(), io.FontScale);
+    this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~Checkbox() = default;
   /**
@@ -62,6 +62,7 @@ class PD_API Checkbox : public Container {
   void Update() override;
 
  private:
+  fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
   fvec2 tdim;                                 ///< Text Size
   fvec2 cbs = fvec2(18);                      ///< Checkbox size
   UI7Color color = UI7Color_FrameBackground;  ///< Checkbox background Color

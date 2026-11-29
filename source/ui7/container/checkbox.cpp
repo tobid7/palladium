@@ -65,6 +65,7 @@ PD_API void Checkbox::Draw() {
 
 PD_API void Checkbox::Update() {
   // Assert(io.get(), "Did you run Container::Init correctly?");
+  tdim = tdim1 * io->FontScale;
   cbs = io->ItemRowHeight;
   this->SetSize(cbs + fvec2(tdim.x + io->ItemSpace.x, 0));
 }
