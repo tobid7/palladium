@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstddef>
 #include <pd/core/pool.hpp>
 #include <pd/lithium/vertex.hpp>
 

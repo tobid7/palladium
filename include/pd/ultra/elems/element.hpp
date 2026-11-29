@@ -1,6 +1,5 @@
 #pragma once
 
-#include <functional>
 #include <pd/lithium/lithium.hpp>
 #include <pd/ultra/flags.hpp>
 

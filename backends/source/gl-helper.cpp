@@ -1,7 +1,6 @@
 #if defined(PD_ENABLE_OPENGL2) || defined(PD_ENABLE_OPENGL3)
 #include <glad/glad.h>
 
-#include <iostream>
 #include <pd_system/gl-helper.hpp>
 
 namespace PD {
@@ -15,7 +14,7 @@ GLuint compileShader(const char* src, GLenum type) {
   if (!success) {
     char infoLog[512];
     glGetShaderInfoLog(shader, 512, nullptr, infoLog);
-    std::cerr << "Shader Compilation Error: " << infoLog << std::endl;
+    PD::Log(PD::LogLevel::Error, "Shader Compilation Error: {}", infoLog);
   }
 
   return shader;
@@ -34,13 +33,13 @@ u32 CreateShaderProgram(const char* vert, const char* frag) {
   if (!success) {
     char infoLog[512];
     glGetProgramInfoLog(shaderProgram, 512, nullptr, infoLog);
-    std::cerr << "Shader Program Linking Error: " << infoLog << std::endl;
+    PD::Log(PD::LogLevel::Error, "Shader Program Linking Error: {}", infoLog);
   }
 
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
 
-  if (success) PDLOG("Shader [{}] compiled sucessfully", shaderProgram);
+  if (success) PDLOG("Shader [{}] compiled successfully", shaderProgram);
 
   return shaderProgram;
 }

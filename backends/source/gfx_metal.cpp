@@ -9,14 +9,9 @@
 #import <Metal/Metal.h>
 #include <TargetConditionals.h>
 
-#include <algorithm>
-#include <cstring>
 #include <pd/drivers/drivers.hpp>
 #include <pd_system/shaders.hpp>
 #include <spirv-helper.hpp>
-#include <string>
-#include <unordered_map>
-#include <vector>
 
 namespace PD {
 static constexpr NSUInteger kVtxBufIdx = 30;

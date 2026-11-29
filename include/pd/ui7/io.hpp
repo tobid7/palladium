@@ -23,7 +23,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
-#include <list>
 #include <pd/core/core.hpp>
 #include <pd/pd_p_api.hpp>
 #include <pd/ui7/input_api.hpp>

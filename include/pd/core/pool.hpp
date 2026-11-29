@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <pd/common.hpp>
 namespace PD {
 // lets take use of c++ 20 concepts

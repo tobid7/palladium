@@ -27,6 +27,7 @@ SOFTWARE.
 #include <cxxabi.h>
 #endif
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -36,10 +37,19 @@ SOFTWARE.
 #include <exception>
 #include <format>
 #include <fstream>
+#include <functional>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
 #include <numbers>
 #include <pd/pd_p_api.hpp>
+#include <stdexcept>
 #include <string>
+#include <type_traits>
+#include <typeinfo>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace PD {

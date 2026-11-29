@@ -7,9 +7,6 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include <stb_truetype.h>
 
-#include <map>
-#include <utility>
-
 namespace PD {
 namespace Li {
 PD_API void Font::LoadTTF(const std::string& path, int px_height,

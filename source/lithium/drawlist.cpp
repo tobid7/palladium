@@ -1,5 +1,3 @@
-#include <algorithm>
-#include <iostream>
 #include <pd/drivers/gfx.hpp>
 #include <pd/lithium/drawlist.hpp>
 #include <pd/lithium/formatters.hpp>

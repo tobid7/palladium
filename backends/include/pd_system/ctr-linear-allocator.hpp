@@ -4,9 +4,7 @@
 #include <3ds.h>
 #endif
 
-#include <limits>
-#include <memory>
-#include <stdexcept>
+#include <pd/common.hpp>
 
 // Custom C++ Allocator class to interface with libctru linear heap memory
 // based on this guide:
