@@ -68,6 +68,21 @@ PD_API void Menu::Checkbox(const std::string& label, bool& v) {
   pLayout.AddObject(r);
 }
 
+PD_API bool Menu::InputText(const std::string& label, std::string& text,
+                            const std::string& hint, UI7InputTextFlags flags) {
+  u32 id =
+      Strings::FastHash("itx" + label + std::to_string(pLayout.Objects.size()));
+  Container* r = pLayout.FindObject(id);
+  if (!r) {
+    r = new UI7::InputText(label, &text, hint, flags, pIO);
+    r->SetID(id);
+  }
+  auto* it = static_cast<UI7::InputText*>(r);
+  it->SetRef(&text);
+  pLayout.AddObject(r);
+  return it->ConsumeChanged();
+}
+
 PD_API void Menu::Image(Li::Texture img, fvec2 size, Li::Rect uv) {
   auto r = pIO.ImagePool.Allocate();
   *r = UI7::Image(img, size, uv);
@@ -197,7 +212,8 @@ PD_API fvec4 Menu::pMenuArea() const {
 PD_API void Menu::HandleFocus() {
   // Check if menu can be focused for Selective Menu Input API
   vec4 newarea = pMenuArea();
-  if ((PD::Hid::IsEvent(Hid::Event::Down, Hid::Gamepad::Touch) ||
+  if (!pIO.InputHandler.Blocked &&
+      (PD::Hid::IsEvent(Hid::Event::Down, Hid::Gamepad::Touch) ||
        PD::Hid::IsEvent(Hid::Event::Down, Hid::Keyboard::MouseLeft)) &&
       Li::Math::InBounds(PD::Hid::MousePos(), newarea) &&
       !Li::Math::InBounds(PD::Hid::MousePos(),

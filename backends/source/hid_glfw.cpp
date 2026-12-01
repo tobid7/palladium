@@ -9,10 +9,42 @@ struct HidGlfw::Impl {
   int PrevState;
   std::unordered_map<int, int> PrevStates;
   std::unordered_map<int, int> GPPrevStates;
-  GLFWcharfun OldTextCB;
-  std::string* Text;
+  std::vector<std::pair<int, HidInternal::Keyboard::Key>> KeyMap;
+  GLFWcharfun OldTextCB = nullptr;
+  std::string TextQueue;
   bool InTextMode = false;
 };
+
+static std::unordered_map<GLFWwindow*, HidGlfw::Impl*>& GlfwImpls() {
+  static auto* m = new std::unordered_map<GLFWwindow*, HidGlfw::Impl*>();
+  return *m;
+}
+
+static void AppendUtf8(std::string& s, unsigned int c) {
+  if (c < 0x80) {
+    s += (char)c;
+  } else if (c < 0x800) {
+    s += (char)(0xC0 | (c >> 6));
+    s += (char)(0x80 | (c & 0x3F));
+  } else if (c < 0x10000) {
+    s += (char)(0xE0 | (c >> 12));
+    s += (char)(0x80 | ((c >> 6) & 0x3F));
+    s += (char)(0x80 | (c & 0x3F));
+  } else {
+    s += (char)(0xF0 | (c >> 18));
+    s += (char)(0x80 | ((c >> 12) & 0x3F));
+    s += (char)(0x80 | ((c >> 6) & 0x3F));
+    s += (char)(0x80 | (c & 0x3F));
+  }
+}
+
+static void GlfwCharCB(GLFWwindow* win, unsigned int c) {
+  auto& impls = GlfwImpls();
+  auto it = impls.find(win);
+  if (it == impls.end()) return;
+  if (it->second->InTextMode) AppendUtf8(it->second->TextQueue, c);
+  if (it->second->OldTextCB) it->second->OldTextCB(win, c);
+}
 
 constexpr int KEY_BASE = GLFW_GAMEPAD_BUTTON_LAST;
 constexpr int KEY_LSTICK_LEFT = KEY_BASE + 1;
@@ -30,9 +62,88 @@ constexpr int KEY_LAST = KEY_RIGHT_TRIGGER;
 HidGlfw::HidGlfw(GLFWwindow* win) : HidDriver("HidGlfw") {
   impl = new Impl;
   impl->Win = win;
+  impl->PrevState = GLFW_RELEASE;
+  GlfwImpls()[win] = impl;
+  impl->OldTextCB = glfwSetCharCallback(win, GlfwCharCB);
 
   pFlags |= PDHidBackendFlags_HasMouse;
   pFlags |= PDHidBackendFlags_HasKeyboard;
+#ifndef __SWITCH__
+  pFlags |= PDHidBackendFlags_HasTextInput;
+#endif
+  using K = HidInternal::Keyboard;
+  impl->KeyMap = {
+      {GLFW_KEY_ESCAPE, K::Escape},
+      {GLFW_KEY_Q, K::Q},
+      {GLFW_KEY_W, K::W},
+      {GLFW_KEY_E, K::E},
+      {GLFW_KEY_R, K::R},
+      {GLFW_KEY_T, K::T},
+      {GLFW_KEY_Z, K::Z},
+      {GLFW_KEY_U, K::U},
+      {GLFW_KEY_I, K::I},
+      {GLFW_KEY_O, K::O},
+      {GLFW_KEY_P, K::P},
+      {GLFW_KEY_A, K::A},
+      {GLFW_KEY_S, K::S},
+      {GLFW_KEY_D, K::D},
+      {GLFW_KEY_F, K::F},
+      {GLFW_KEY_G, K::G},
+      {GLFW_KEY_H, K::H},
+      {GLFW_KEY_J, K::J},
+      {GLFW_KEY_K, K::K},
+      {GLFW_KEY_L, K::L},
+      {GLFW_KEY_Y, K::Y},
+      {GLFW_KEY_X, K::X},
+      {GLFW_KEY_C, K::C},
+      {GLFW_KEY_V, K::V},
+      {GLFW_KEY_B, K::B},
+      {GLFW_KEY_N, K::N},
+      {GLFW_KEY_M, K::M},
+      {GLFW_KEY_1, K::_1},
+      {GLFW_KEY_2, K::_2},
+      {GLFW_KEY_3, K::_3},
+      {GLFW_KEY_4, K::_4},
+      {GLFW_KEY_5, K::_5},
+      {GLFW_KEY_6, K::_6},
+      {GLFW_KEY_7, K::_7},
+      {GLFW_KEY_8, K::_8},
+      {GLFW_KEY_9, K::_9},
+      {GLFW_KEY_0, K::_0},
+      {GLFW_KEY_F1, K::F1},
+      {GLFW_KEY_F2, K::F2},
+      {GLFW_KEY_F3, K::F3},
+      {GLFW_KEY_F4, K::F4},
+      {GLFW_KEY_F5, K::F5},
+      {GLFW_KEY_F6, K::F6},
+      {GLFW_KEY_F7, K::F7},
+      {GLFW_KEY_F8, K::F8},
+      {GLFW_KEY_F9, K::F9},
+      {GLFW_KEY_F10, K::F10},
+      {GLFW_KEY_F11, K::F11},
+      {GLFW_KEY_F12, K::F12},
+      {GLFW_KEY_BACKSPACE, K::Backspace},
+      {GLFW_KEY_ENTER, K::Enter},
+      {GLFW_KEY_KP_ENTER, K::Enter},
+      {GLFW_KEY_TAB, K::Tab},
+      {GLFW_KEY_DELETE, K::Delete},
+      {GLFW_KEY_LEFT, K::Left},
+      {GLFW_KEY_RIGHT, K::Right},
+      {GLFW_KEY_UP, K::Up},
+      {GLFW_KEY_DOWN, K::Down},
+      {GLFW_KEY_HOME, K::Home},
+      {GLFW_KEY_END, K::End},
+      {GLFW_KEY_LEFT_SHIFT, K::Shift},
+      {GLFW_KEY_RIGHT_SHIFT, K::Shift},
+      {GLFW_KEY_LEFT_CONTROL, K::Ctrl},
+      {GLFW_KEY_RIGHT_CONTROL, K::Ctrl},
+      {GLFW_KEY_LEFT_ALT, K::Alt},
+      {GLFW_KEY_RIGHT_ALT, K::Alt},
+      {GLFW_KEY_SPACE, K::Space},
+  };
+  for (auto& it : impl->KeyMap) {
+    impl->PrevStates[it.first] = GLFW_RELEASE;
+  }
   if (glfwJoystickPresent(GLFW_JOYSTICK_1)) {
     pFlags |= PDHidBackendFlags_HasGamepad;
   }
@@ -65,10 +176,33 @@ HidGlfw::HidGlfw(GLFWwindow* win) : HidDriver("HidGlfw") {
   }
 }
 
-HidGlfw::~HidGlfw() { delete impl; }
+void HidGlfw::Deinit() {
+  if (!impl || !impl->Win) return;
+  glfwSetCharCallback(impl->Win, impl->OldTextCB);
+  GlfwImpls().erase(impl->Win);
+  impl->Win = nullptr;
+}
+
+HidGlfw::~HidGlfw() {
+  if (impl && impl->Win) GlfwImpls().erase(impl->Win);
+  delete impl;
+}
+
+void HidGlfw::StartTextInput() {
+  HidDriver::StartTextInput();
+  impl->InTextMode = true;
+  impl->TextQueue.clear();
+}
+
+void HidGlfw::StopTextInput() {
+  HidDriver::StopTextInput();
+  impl->InTextMode = false;
+  impl->TextQueue.clear();
+}
 
 void HidGlfw::Update() {
-  HidDriver::Update();  // clear stats
+  HidDriver::Update();     // clear stats
+  if (!impl->Win) return;  // Deinit already called
   GLFWgamepadstate gpstate;
   int gps = glfwGetGamepadState(GLFW_JOYSTICK_1, &gpstate);
   if (gps == GLFW_TRUE) {
@@ -105,10 +239,29 @@ void HidGlfw::Update() {
   if (state == GLFW_PRESS) {
     if (impl->PrevState == GLFW_RELEASE) {
       pGamepadEvents[0][Event::Down] |= HidInternal::Touch;
+      pKeyboardEvents[0][Event::Down] |= HidInternal::Keyboard::MouseLeft;
     }
     pGamepadEvents[0][Event::Held] |= HidInternal::Touch;
+    pKeyboardEvents[0][Event::Held] |= HidInternal::Keyboard::MouseLeft;
   } else if (state == GLFW_RELEASE && impl->PrevState == GLFW_PRESS) {
     pGamepadEvents[0][Event::Up] |= HidInternal::Touch;
+    pKeyboardEvents[0][Event::Up] |= HidInternal::Keyboard::MouseLeft;
+  }
+  // Keyboard keys
+  for (auto& it : impl->KeyMap) {
+    int ks = glfwGetKey(impl->Win, it.first);
+    int& prev = impl->PrevStates[it.first];
+    if (ks == GLFW_PRESS) {
+      if (prev == GLFW_RELEASE) pKeyboardEvents[0][Event::Down] |= it.second;
+      pKeyboardEvents[0][Event::Held] |= it.second;
+    } else if (prev == GLFW_PRESS) {
+      pKeyboardEvents[0][Event::Up] |= it.second;
+    }
+    prev = ks;
+  }
+  if (impl->InTextMode) {
+    pText.swap(impl->TextQueue);
+    impl->TextQueue.clear();
   }
 
   impl->PrevState = state;
@@ -146,10 +299,13 @@ namespace PD {
 HidGlfw::HidGlfw(GLFWwindow* win) : HidDriver("HidGlfw") {}
 
 HidGlfw::~HidGlfw() {}
+void HidGlfw::Deinit() {}
 
 void HidGlfw::Update() {
   HidDriver::Update();  // clear stats
 }
+void HidGlfw::StartTextInput() {}
+void HidGlfw::StopTextInput() {}
 void HidGlfw::HandleAxisKey(GLFWgamepadstate s, int iK, int eA, bool negative) {
 }
 }  // namespace PD

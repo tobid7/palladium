@@ -2,6 +2,7 @@
 
 namespace PD {
 PD_API std::unique_ptr<HidDriver> Hid::driver;
+PD_API const std::string Hid::pNoText;
 
 PD_API HidDriver::HidDriver(std::string_view name) : DriverInterface(name) {}
 
@@ -44,5 +45,6 @@ PD_API void HidDriver::Update() {
     }
   }
   pMouse[1] = pMouse[0];  // cycle here
+  pText.clear();
 }
 }  // namespace PD

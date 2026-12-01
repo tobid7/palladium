@@ -37,6 +37,31 @@ constexpr int HexChar2Int(char c) {
   if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
   return -1;  // Error
 }
+/** Byte offset of the UTF-8 codepoint before pos */
+inline size_t U8Prev(const std::string& s, size_t pos) {
+  if (pos == 0) return 0;
+  do {
+    pos--;
+  } while (pos > 0 && (static_cast<u8>(s[pos]) & 0xC0) == 0x80);
+  return pos;
+}
+/** Byte offset of the UTF-8 codepoint after pos */
+inline size_t U8Next(const std::string& s, size_t pos) {
+  if (pos >= s.size()) return s.size();
+  do {
+    pos++;
+  } while (pos < s.size() && (static_cast<u8>(s[pos]) & 0xC0) == 0x80);
+  return pos;
+}
+/** Number of UTF-8 codepoints in the first n bytes */
+inline size_t U8Count(const std::string& s, size_t n = std::string::npos) {
+  n = std::min(n, s.size());
+  size_t c = 0;
+  for (size_t i = 0; i < n; i++) {
+    if ((static_cast<u8>(s[i]) & 0xC0) != 0x80) c++;
+  }
+  return c;
+}
 /**
  * Check if a String ends with a specific extension
  * @param str Input string

@@ -324,6 +324,12 @@ int main(int argc, char** argv) {
                               UI7MenuFlags_Maximize | UI7MenuFlags_Minimize,
                           &pTestWin)) {
       m->Label("Hello World!");
+      static std::string pName, pPass, pNum;
+      if (m->InputText("Name", pName, "Enter a name...")) {
+        PD::Log("Name changed: {}", pName);
+      }
+      m->InputText("Password", pPass, "Password", UI7InputTextFlags_Password);
+      m->InputText("Number", pNum, "0", UI7InputTextFlags_Numeric);
       if (m->Button("Scroll to bottom")) {
         m->ScrollTo(PD::fvec2(0, m->GetScrollMax().y));
       }
@@ -353,6 +359,7 @@ int main(int argc, char** argv) {
       ui7.EndMenu();
     }
     if (auto m = ui7.BeginMenu("Debug Info", UI7MenuFlags_AlwaysAutoSize)) {
+      m->PushFont(&debug_font);
       int __i = 0;
       for (auto& it : PD::TT::GetTraceMap()) {
         m->Label("{}: {}", it.second.GetID(),

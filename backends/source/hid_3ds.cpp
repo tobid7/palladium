@@ -12,6 +12,7 @@ Hid3DS::Hid3DS() : HidDriver("Hid3DS") {
 
   pFlags |= PDHidBackendFlags_HasGamepad;
   pFlags |= PDHidBackendFlags_HasTouch;
+  pFlags |= PDHidBackendFlags_HasSystemKeyboard;
 
   pGamepad[KEY_A] = HidInternal::Gamepad::A;
   pGamepad[KEY_B] = HidInternal::Gamepad::B;
@@ -66,6 +67,22 @@ void Hid3DS::Update() {
   hidTouchRead(&t);
   pMouse[0] = fvec2(t.px, t.py);
 }
+
+bool Hid3DS::SystemKeyboard(std::string& text, const std::string& hint,
+                            bool password) {
+  // Blocking applet (rendering is paused until it gets closed)
+  char buf[256];
+  SwkbdState swkbd;
+  swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 2, sizeof(buf) - 1);
+  swkbdSetInitialText(&swkbd, text.c_str());
+  if (!hint.empty()) swkbdSetHintText(&swkbd, hint.c_str());
+  if (password) swkbdSetPasswordMode(&swkbd, SWKBD_PASSWORD_HIDE_DELAY);
+  if (swkbdInputText(&swkbd, buf, sizeof(buf)) != SWKBD_BUTTON_CONFIRM) {
+    return false;
+  }
+  text = buf;
+  return true;
+}
 }  // namespace PD
 #else
 struct GLFWgamepadstate {};
@@ -77,6 +94,11 @@ Hid3DS::~Hid3DS() {}
 
 void Hid3DS::Update() {
   HidDriver::Update();  // clear stats
+}
+
+bool Hid3DS::SystemKeyboard(std::string& text, const std::string& hint,
+                            bool password) {
+  return false;
 }
 }  // namespace PD
 #endif

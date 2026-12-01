@@ -44,7 +44,7 @@ class InputHandler {
    * @return if inputs to this objects are alowed or not
    */
   bool DragObject(const UI7::ID& id, fvec4 area) {
-    if (CurrentMenu != FocusedMenu) {
+    if (Blocked || CurrentMenu != FocusedMenu) {
       return false;
     }
     if (IsObjectDragged()) {
@@ -127,6 +127,7 @@ class InputHandler {
   }
 
   bool IsHovered(const UI7::ID& id, const fvec4& area) const {
+    if (Blocked) return false;
     if (!(PD::Hid::GetFlags() & PDHidBackendFlags_HasMouse)) return false;
     if (CurrentMenu != HoveredMenu) return false;
     if (IsObjectDragged() && DraggedObject != id) return false;
@@ -153,6 +154,9 @@ class InputHandler {
   u32 CurrentMenu = 0;
   u32 HoveredMenu = 0;
   u32 DraggedObject = 0;
+  bool Blocked = false;         ///< No menu input (on screen keyboard open)
+  u32 ActiveText = 0;           ///< InputText that is currently edited
+  bool ActiveTextSeen = false;  ///< Active InputText was updated this frame
   fvec2 DragSourcePos = 0;
   fvec2 DragPosition = 0;
   fvec2 DragLastPosition = 0;

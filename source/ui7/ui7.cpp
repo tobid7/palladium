@@ -122,6 +122,14 @@ PD_API void Context::Update() {
    * Very simple ...
    */
   pIO.FDL.Clear();
+  auto& ih = pIO.InputHandler;
+  const bool kbd_open = pIO.Keyboard.IsOpen();
+  pIO.Keyboard.Update(pIO);
+  if (kbd_open && !pIO.Keyboard.IsOpen() &&
+      ih.ActiveText == pIO.Keyboard.GetOwner()) {
+    ih.ActiveText = 0;
+  }
+  ih.Blocked = kbd_open || pIO.Keyboard.IsOpen();
   pBuildDock();
   // Focus
   if (pFocusRequest && std::find(pCurrentMenus.begin(), pCurrentMenus.end(),
@@ -191,6 +199,15 @@ PD_API void Context::Update() {
     pMenus[p.Id]->Update();
     this->pIO.InputHandler.CurrentMenu = 0;
   }
+  if (ih.ActiveText && !ih.ActiveTextSeen) {
+    if (pIO.Keyboard.IsOpen() && pIO.Keyboard.GetOwner() == ih.ActiveText) {
+      pIO.Keyboard.Close(false);
+    } else if (Hid::IsTextInputActive()) {
+      Hid::StopTextInput();
+    }
+    ih.ActiveText = 0;
+  }
+  ih.ActiveTextSeen = false;
   int base_layer = 0;
   for (int i = (int)FinalList.size() - 1; i >= 0; i--) {
     pIO.FDL.SetLayer(base_layer);
@@ -205,6 +222,10 @@ PD_API void Context::Update() {
     }
     p.Keep = false;
     p.Begun = false;
+  }
+  if (pIO.Keyboard.IsOpen()) {
+    pIO.FDL.SetLayer(base_layer);
+    pIO.Keyboard.Draw(pIO, pIO.FDL);
   }
   pCurrentMenus.clear();
   pMinimizedMenus.clear();
@@ -334,7 +355,7 @@ PD_API void Context::pUpdatePopups() {
   bool down = PD::Hid::IsEvent(Hid::Event::Down, Hid::Gamepad::Touch) ||
               PD::Hid::IsEvent(Hid::Event::Down, Hid::Keyboard::MouseLeft);
   if (down) pClickClosed = 0;
-  if (!pPopups.empty()) {
+  if (!pPopups.empty() && !pIO.InputHandler.Blocked) {
     if (PD::Hid::IsEvent(Hid::Event::Down, Hid::Keyboard::Escape) ||
         PD::Hid::IsEvent(Hid::Event::Down, Hid::Gamepad::B)) {
       pPopups.pop_back();
@@ -550,6 +571,18 @@ PD_API void UI7::Context::StyleEditor(bool* show) {
                 std::numeric_limits<float>::max(), 0.01f, 2);
     m->Checkbox("Menu Border", pIO.ShowMenuBorder);
     m->Checkbox("Frame Border", pIO.ShowFrameBorder);
+    m->SeparatorText("Text Input");
+    const char* modes[] = {"Auto", "OnScreen", "System"};
+    m->Label("Mode: {}", modes[pIO.TextInputMode]);
+    for (int i = 0; i < 3; i++) {
+      if (i) m->SameLine();
+      if (m->Button(modes[i])) pIO.TextInputMode = (UI7TextInputMode)i;
+    }
+    if (!(Hid::GetFlags() & PDHidBackendFlags_HasSystemKeyboard)) {
+      m->Label("(System not supported -> OnScreen)");
+    }
+    m->DragData("Keyboard Scale (0 = auto)", &pIO.KeyboardScale, 1, 0.f, 10.f,
+                0.05f, 2);
     m->SeparatorText("Theme");
     if (m->Button("Dark")) {
       UI7::Theme::Default(pIO.Theme);

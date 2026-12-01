@@ -10,6 +10,8 @@ enum PDHidBackendFlags_ {
   PDHidBackendFlags_HasGamepad = 1 << 2,
   PDHidBackendFlags_HasMouse = 1 << 3,
   PDHidBackendFlags_HasKeyboard = 1 << 4,
+  PDHidBackendFlags_HasTextInput = 1 << 5,
+  PDHidBackendFlags_HasSystemKeyboard = 1 << 6,
 };
 
 namespace PD {
@@ -69,6 +71,20 @@ class Keyboard {
   constexpr static Key F10 = Key::Flag(46);
   constexpr static Key F11 = Key::Flag(47);
   constexpr static Key F12 = Key::Flag(48);
+  constexpr static Key Backspace = Key::Flag(49);
+  constexpr static Key Enter = Key::Flag(50);
+  constexpr static Key Tab = Key::Flag(51);
+  constexpr static Key Delete = Key::Flag(52);
+  constexpr static Key Left = Key::Flag(53);
+  constexpr static Key Right = Key::Flag(54);
+  constexpr static Key Up = Key::Flag(55);
+  constexpr static Key Down = Key::Flag(56);
+  constexpr static Key Home = Key::Flag(57);
+  constexpr static Key End = Key::Flag(58);
+  constexpr static Key Shift = Key::Flag(59);
+  constexpr static Key Ctrl = Key::Flag(60);
+  constexpr static Key Alt = Key::Flag(61);
+  constexpr static Key Space = Key::Flag(62);
   constexpr static Key MouseLeft = Key::Flag(120);
 };
 
@@ -132,7 +148,29 @@ class PD_API HidDriver : public DriverInterface {
 
   PDHidBackendFlags GetFlags() const { return pFlags; }
 
+  /** Start/Stop/Get Textinpt */
+  virtual void StartTextInput() { pTextInputActive = true; }
+  virtual void StopTextInput() {
+    pTextInputActive = false;
+    pText.clear();
+  }
+  bool IsTextInputActive() const { return pTextInputActive; }
+  const std::string& GetTextInput() const { return pText; }
+  /** Show Os Keyboard applet (freezes rendering) */
+  virtual bool SystemKeyboard(std::string& text, const std::string& hint = "",
+                              bool password = false) {
+    return false;
+  }
+
+  /** Better lcking that swapping ... don't know how i didn't get to this way 3
+   * years ago */
+  void Lock(bool v = true) { pLocked = v; }
+  bool IsLocked() const { return pLocked; }
+
  protected:
+  bool pLocked = false;
+  bool pTextInputActive = false;
+  std::string pText;
   void SwapTab();
   PDHidBackendFlags pFlags = PDHidBackendFlags_None;
   fvec2 pMouse[2];  // Current And last pos
@@ -166,18 +204,39 @@ class PD_API Hid {
   static const fvec2& TouchPosLast() { return driver->TouchPosLast(); }
   static void Update() { driver->Update(); }
   static bool IsEvent(Event e, HidInternal::GamepadKey keys) {
-    return driver->IsEvent(e, keys);
+    return !driver->IsLocked() && driver->IsEvent(e, keys);
   }
   static bool IsEvent(Event e, HidInternal::Keyboard::Key keys) {
-    return driver->IsEvent(e, keys);
+    return !driver->IsLocked() && driver->IsEvent(e, keys);
   }
   static PDHidBackendFlags GetFlags() { return driver->GetFlags(); }
-  static const fvec2& GetLeftStick() { return driver->GetLeftStick(); }
-  static const fvec2& GetRightStick() { return driver->GetRightStick(); }
+  static fvec2 GetLeftStick() {
+    return driver->IsLocked() ? fvec2(0.f) : driver->GetLeftStick();
+  }
+  static fvec2 GetRightStick() {
+    return driver->IsLocked() ? fvec2(0.f) : driver->GetRightStick();
+  }
+
+  static void StartTextInput() { driver->StartTextInput(); }
+  static void StopTextInput() { driver->StopTextInput(); }
+  static bool IsTextInputActive() { return driver->IsTextInputActive(); }
+  static const std::string& GetTextInput() {
+    return driver->IsLocked() ? pNoText : driver->GetTextInput();
+  }
+  static bool SystemKeyboard(std::string& text, const std::string& hint = "",
+                             bool password = false) {
+    return driver->SystemKeyboard(text, hint, password);
+  }
+
+  /** Lock / Unlock the input (see HidDriver::Lock) */
+  static void Lock() { driver->Lock(true); }
+  static void Unlock() { driver->Lock(false); }
+  static bool IsLocked() { return driver->IsLocked(); }
 
   static const char* GetDriverName() { return driver->GetName(); }
 
  private:
   static std::unique_ptr<HidDriver> driver;
+  static const std::string pNoText;
 };
 }  // namespace PD

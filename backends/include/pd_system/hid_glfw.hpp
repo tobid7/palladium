@@ -11,11 +11,16 @@ class HidGlfw : public HidDriver {
   HidGlfw(GLFWwindow* window);
   ~HidGlfw();
 
+  void Deinit() override;
+
   void Update() override;
+  void StartTextInput() override;
+  void StopTextInput() override;
+
+  struct Impl;
 
  private:
   void HandleAxisKey(GLFWgamepadstate s, int iK, int eA, bool negative);
-  struct Impl;
   Impl* impl;
 };
 }  // namespace PD

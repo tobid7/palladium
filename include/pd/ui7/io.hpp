@@ -25,7 +25,9 @@ SOFTWARE.
 
 #include <pd/core/core.hpp>
 #include <pd/pd_p_api.hpp>
+#include <pd/ui7/flags.hpp>
 #include <pd/ui7/input_api.hpp>
+#include <pd/ui7/keyboard.hpp>
 #include <pd/ui7/theme.hpp>
 #include <pd/ui7/viewport.hpp>
 
@@ -73,6 +75,9 @@ class PD_API IO {
   bool ShowFrameBorder = false;  // not implemented yet
   bool WrapLabels = false;       // Beta state
   int ColorPickerMode = 0;       // 0 = SV + Hue, 1 = RGBA sliders
+  UI7TextInputMode TextInputMode = UI7TextInputMode_Auto;
+  float KeyboardScale = 0.f;  // On screen keyboard scale (0 = auto)
+  UI7::Keyboard Keyboard;     // On screen keyboard
   float OverScrollMod = 0.15f;
   float ScrollDecay = 0.95f;
   bool FloatingScrollbar = false; // Scrollbar uses menu padding

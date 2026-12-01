@@ -9,6 +9,8 @@ class HidNX : public HidDriver {
   ~HidNX();
 
   void Update() override;
+  bool SystemKeyboard(std::string& text, const std::string& hint = "",
+                      bool password = false) override;
 
  private:
   struct Impl;

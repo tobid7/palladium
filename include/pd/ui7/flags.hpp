@@ -55,6 +55,24 @@ enum UI7MenuFlags_ {
   UI7MenuFlags_Scrolling = UI7MenuFlags_HzScrolling | UI7MenuFlags_VtScrolling,
 };
 
+/** 32Bit Value for InputText Flags */
+using UI7InputTextFlags = unsigned int;
+/** InputText Flags */
+enum UI7InputTextFlags_ {
+  UI7InputTextFlags_None = 0,           ///< Default text input
+  UI7InputTextFlags_Password = 1 << 0,  ///< Display '*' instead of the text
+  UI7InputTextFlags_Numeric = 1 << 1,   ///< Only 0-9 . , - + (Numpad)
+};
+/** Where InputText gets its text from */
+enum UI7TextInputMode {
+  /** Driver text input if available, otherwise the on screen keyboard */
+  UI7TextInputMode_Auto,
+  /** Always use the UI7 on screen keyboard */
+  UI7TextInputMode_OnScreen,
+  /** OS keyboard applet (swkbd) if available, otherwise on screen keyboard
+   * @note Blocking! Rendering stops while the applet is open */
+  UI7TextInputMode_System,
+};
 /** UI7 Layout Flags */
 enum UI7LayoutFlags_ {
   UI7LayoutFlags_None = 0,              ///< No Flags used
