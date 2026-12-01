@@ -358,6 +358,7 @@ int main(int argc, char** argv) {
         m->Label("{}: {}", it.second.GetID(),
                  PD::Strings::FormatNanos(it.second.GetLastDiff()));
       }
+      m->PopFont();
       ui7.EndMenu();
     }
     ui7.MetricsMenu(&pMetricsWin);
