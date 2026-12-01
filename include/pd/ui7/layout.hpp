@@ -208,6 +208,7 @@ class PD_API Layout {
   // Rendering must be done by the Objective that uses the Lyt
   fvec2 ScrollOffset;
   fvec2 ScrollStart;
+  fvec2 pScrollVel;
   bool Scrolling[2];
   fvec2 pScrollMax;
   bool pScrollbarVisible[2] = {false, false};

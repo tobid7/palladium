@@ -145,7 +145,7 @@ PD_API fvec2 Layout::AlignPosition(fvec2 pos, fvec2 size, fvec4 area,
  * to not throw this thing into the funcsmultiple times
  */
 PD_API fvec4 Layout::pContentClip() const {
-  float sbs = IO.ScrollbarSize + 1.f;
+  float sbs = IO.FloatingScrollbar ? 0.f : IO.ScrollbarSize + 1.f;
   return fvec4(Pos.x, Pos.y + WorkRect.y,
                Size.x - (pScrollbarVisible[1] ? sbs : 0.f),
                Size.y - WorkRect.y - (pScrollbarVisible[0] ? sbs : 0.f));
@@ -160,13 +160,15 @@ PD_API bool Layout::IsScrollDragged() const {
 PD_API void Layout::pHandleScrollbar(int axis, const fvec2& view_end) {
   const float sbs = IO.ScrollbarSize;
   const int other = axis ^ 1;
-  float start = axis ? WorkRect.y - IO.MenuPadding.y : 1.f;
+  const float pad = IO.FloatingScrollbar ? Axis(IO.MenuPadding, axis) : 0.f;
+  const float xpad = IO.FloatingScrollbar ? Axis(IO.MenuPadding, other) : 1.f;
+  float start = (axis ? WorkRect.y - IO.MenuPadding.y : 1.f) + pad;
   float endpad = pScrollPadding;
-  if (pScrollbarVisible[other]) endpad = std::max(endpad, sbs + 1.f);
-  float end = Axis(Size, axis) - 1.f - endpad;
+  if (pScrollbarVisible[other]) endpad = std::max(endpad, sbs + xpad);
+  float end = Axis(Size, axis) - 1.f - endpad - pad;
   float len = end - start;
   if (len <= 4.f) return;
-  float cross = Axis(Size, other) - sbs - 1.f;
+  float cross = Axis(Size, other) - sbs - xpad;
 
   // vlen -> View Len
   float vlen = axis ? view_end.y - WorkRect.y : view_end.x - WorkRect.x;
@@ -229,7 +231,8 @@ PD_API void Layout::HandleScrolling() {
   const bool enabled[2] = {(Flags & UI7LayoutFlags_HzScrolling) != 0,
                            (Flags & UI7LayoutFlags_VtScrolling) != 0};
   const bool bars = !(Flags & UI7LayoutFlags_NoScrollbar);
-  const float sbs = bars ? IO.ScrollbarSize + 1.f : 0.f;
+  const float sbs =
+      bars && !IO.FloatingScrollbar ? IO.ScrollbarSize + 1.f : 0.f;
 
   // Vertical check is required twice due to the horizontal bar is
   // taking a little space
@@ -264,20 +267,44 @@ PD_API void Layout::HandleScrolling() {
     if (PD::Hid::IsEvent(Hid::Event::Down, PD::Hid::Gamepad::Touch) ||
         PD::Hid::IsEvent(Hid::Event::Down, PD::Hid::Keyboard::MouseLeft)) {
       ScrollStart = ScrollOffset;
+      pScrollVel = 0.f;
     }
+    bool dragged = false;
     if (IO.InputHandler.DragObject(
             UI7::ID("sbg" + ID.GetName()),
             fvec4(Pos + fvec2(WorkRect.x, WorkRect.y),
                   fvec2(WorkRect.z - WorkRect.x, WorkRect.w - WorkRect.y)))) {
+      dragged = true;
       if (!IO.InputHandler.DragReleasedAW) {
         for (int a = 0; a < 2; a++) {
           if (!need[a]) continue;
+          float prev = Axis(ScrollOffset, a);
           Axis(ScrollOffset, a) = std::clamp(
               Axis(ScrollStart, a) + Axis(IO.InputHandler.DragSourcePos, a) -
                   Axis(IO.InputHandler.DragPosition, a),
               -20.f, Axis(pScrollMax, a) + 20.f);
+          if (IO.Delta > 0.f) {
+            float v = (Axis(ScrollOffset, a) - prev) / IO.Delta;
+            Axis(pScrollVel, a) = Axis(pScrollVel, a) * 0.5f + v * 0.5f;
+          }
         }
       }
+    }
+    if (!dragged && !pScrollbarDragged[0] && !pScrollbarDragged[1]) {
+      float decay = std::pow(IO.ScrollDecay, IO.Delta / 16.667f);
+      for (int a = 0; a < 2; a++) {
+        float& v = Axis(pScrollVel, a);
+        float& off = Axis(ScrollOffset, a);
+        if (!need[a] || off < 0.f || off > Axis(pScrollMax, a) ||
+            std::abs(v) < 0.01f) {
+          v = 0.f;
+          continue;
+        }
+        off = std::clamp(off + v * IO.Delta, -20.f, Axis(pScrollMax, a) + 20.f);
+        v *= decay;
+      }
+    } else if (!dragged) {
+      pScrollVel = 0.f;
     }
   }
 

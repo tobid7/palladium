@@ -74,6 +74,8 @@ class PD_API IO {
   bool WrapLabels = false;       // Beta state
   int ColorPickerMode = 0;       // 0 = SV + Hue, 1 = RGBA sliders
   float OverScrollMod = 0.15f;
+  float ScrollDecay = 0.95f;
+  bool FloatingScrollbar = false; // Scrollbar uses menu padding
   u64 DoubleClickTime = 500;  // Milliseconds
   std::list<std::pair<UI7::ID, Li::Drawlist*>> DrawlistRegestry;
   // Short define for DrawKLstRegestryLast
