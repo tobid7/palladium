@@ -146,9 +146,10 @@ PD_API fvec2 Layout::AlignPosition(fvec2 pos, fvec2 size, fvec4 area,
  */
 PD_API fvec4 Layout::pContentClip() const {
   float sbs = IO.FloatingScrollbar ? 0.f : IO.ScrollbarSize + 1.f;
-  return fvec4(Pos.x, Pos.y + WorkRect.y,
+  return fvec4(Pos.x, Pos.y + WorkRect.y - IO.MenuPadding.y,
                Size.x - (pScrollbarVisible[1] ? sbs : 0.f),
-               Size.y - WorkRect.y - (pScrollbarVisible[0] ? sbs : 0.f));
+               Size.y - WorkRect.y + IO.MenuPadding.y -
+                   (pScrollbarVisible[0] ? sbs : 0.f));
 }
 
 PD_API bool Layout::IsScrollDragged() const {
