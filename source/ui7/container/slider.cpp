@@ -54,13 +54,13 @@ PD_API void Slider<T>::HandleInput() {
           this->GetID(),
           fvec4(FinalPos() + fvec2(2, 0), fvec2(width, GetSize().y)))) {
     if (!io->InputHandler.DragReleasedAW) {
-      float t = std::clamp(
-          (io->InputHandler.DragLastPosition.x - xps - slw * 0.5f) /
-              std::max(width - slw, 1.f),
-          0.f, 1.f);
+      float t =
+          std::clamp((io->InputHandler.DragLastPosition.x - xps - slw * 0.5f) /
+                         std::max(width - slw, 1.f),
+                     0.f, 1.f);
       double range = (double)this->max - (double)this->min;
-      *data = std::clamp(T((double)this->min + range * t), this->min,
-                         this->max);
+      *data =
+          std::clamp(T((double)this->min + range * t), this->min, this->max);
     }
   }
   inp_done = true;

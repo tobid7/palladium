@@ -62,9 +62,9 @@ class PD_API Checkbox : public Container {
   void Update() override;
 
  private:
-  fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
-  fvec2 tdim;                                 ///< Text Size
-  fvec2 cbs = fvec2(18);                      ///< Checkbox size
+  fvec2 tdim1;            ///< Label size at FontScale 1 (scales linear)
+  fvec2 tdim;             ///< Text Size
+  fvec2 cbs = fvec2(18);  ///< Checkbox size
   UI7Color color = UI7Color_FrameBackground;  ///< Checkbox background Color
   std::string label;                          ///< Checkbox Label
   bool& usr_ref;                              ///< User bool reference

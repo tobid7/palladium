@@ -77,7 +77,7 @@ class PD_API DragData : public Container {
   void Update() override;
 
  private:
-  fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
+  fvec2 tdim1;        ///< Label size at FontScale 1 (scales linear)
   fvec2 tdim;         ///< Text size
   std::string label;  ///< Label of the Button
   T* data;

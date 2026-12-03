@@ -68,8 +68,8 @@ class PD_API InputText : public Container {
   std::string* text = nullptr;
   UI7InputTextFlags flags = 0;
   UI7Color color = UI7Color_FrameBackground;
-  size_t cursor = 0; 
-  bool osk = false; // OnScreenKeyboard
+  size_t cursor = 0;
+  bool osk = false;  // OnScreenKeyboard
   bool changed = false;
   Hid::Keyboard::Key repeat_key = 0;
   u64 repeat_time = 0;

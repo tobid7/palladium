@@ -533,5 +533,10 @@ PD_API void Drawlist::PrimTriangle(Command& cmd, const fvec2& a, const fvec2& b,
   cmd.Add(Vertex(b, vec2(1.f, 1.f), color));
   cmd.Add(Vertex(c, vec2(1.f, 0.f), color));
 }
+
+PD_API fvec2 Drawlist::GetTextBounds(const char* text) {
+  if (!pFont) return 0.f;
+  return pFont->GetTextBounds(text, pFontScale);
+}
 }  // namespace Li
 }  // namespace PD

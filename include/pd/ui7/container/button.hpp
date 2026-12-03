@@ -67,7 +67,7 @@ class PD_API Button : public Container {
 
  private:
   fvec2 tdim1;  ///< Label size at FontScale 1 (scales linear)
-  fvec2 tdim;                        ///< Text size
+  fvec2 tdim;   ///< Text size
   UI7Color color = UI7Color_Button;  ///< current button color
   std::string label;                 ///< Label of the Button
   bool pressed = false;              ///< ispressed value

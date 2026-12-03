@@ -80,8 +80,8 @@ class PD_API IO {
   UI7::Keyboard Keyboard;     // On screen keyboard
   float OverScrollMod = 0.15f;
   float ScrollDecay = 0.95f;
-  bool FloatingScrollbar = false; // Scrollbar uses menu padding
-  u64 DoubleClickTime = 500;  // Milliseconds
+  bool FloatingScrollbar = false;  // Scrollbar uses menu padding
+  u64 DoubleClickTime = 500;       // Milliseconds
   std::list<std::pair<UI7::ID, Li::Drawlist*>> DrawlistRegestry;
   // Short define for DrawKLstRegestryLast
   std::list<std::pair<UI7::ID, Li::Drawlist*>> pDLRL;

@@ -136,7 +136,6 @@ class PD_API Drawlist {
   void PrimTriangle(Command& cmd, const fvec2& a, const fvec2& b,
                     const fvec2& c, const PD::Color& color);
 
-
   void PushClipRect(const fvec4& r, bool intersect = true) {
     if (!intersect || pClipRects.empty()) {
       pClipRects.push_back(r);
@@ -154,6 +153,9 @@ class PD_API Drawlist {
     if (!pClipRects.empty()) pClipRects.pop_back();
   }
   bool HasClipRect() { return !pClipRects.empty(); }
+
+  // Expose Textbound funcs
+  fvec2 GetTextBounds(const char* text);
 
  private:
   Texture pCurrentTexture;

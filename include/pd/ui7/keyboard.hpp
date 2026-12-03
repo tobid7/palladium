@@ -33,7 +33,7 @@ namespace UI7 {
 class IO;
 
 /**
- * Palaldium 0.3.2 OnScreen Keyboard 
+ * Palaldium 0.3.2 OnScreen Keyboard
  */
 class PD_API Keyboard {
  public:
