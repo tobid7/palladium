@@ -122,12 +122,12 @@ PD_API const std::string FormatMillis(unsigned long long millis) {
 }
 
 PD_API const std::string FormatBytes(unsigned long long bytes) {
-  static const std::vector<std::string> endings = {
+  static std::array<const char*, 6> endings = {
       "B", "KB", "MB", "GB", "TB", "Unk",
   };
   int i = 0;
   double b = bytes;
-  while (b > 1024.0) {
+  while (b >= 1024.0) {
     i++;
     b /= 1024;
   }
