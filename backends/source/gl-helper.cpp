@@ -4,7 +4,8 @@
 #include <pd_system/gl-helper.hpp>
 
 namespace PD {
-GLuint compileShader(const char* src, GLenum type) {
+namespace GL {
+static GLuint compileShader(const char* src, GLenum type) {
   GLuint shader = glCreateShader(type);
   glShaderSource(shader, 1, &src, nullptr);
   glCompileShader(shader);
@@ -43,5 +44,15 @@ u32 CreateShaderProgram(const char* vert, const char* frag) {
 
   return shaderProgram;
 }
+static std::string __gl_getstring(GLenum e) {
+  auto s = glGetString(e);
+  return s ? std::string((const char*)s) : "Unknown";
+}
+void BuildDeviceInfo(PD::GfxDeviceInfo& info) {
+  info.Vendor = __gl_getstring(GL_VENDOR);
+  info.Renderer = __gl_getstring(GL_RENDERER);
+  info.Version = __gl_getstring(GL_VERSION);
+}
+}  // namespace GL
 }  // namespace PD
 #endif

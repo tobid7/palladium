@@ -12,6 +12,7 @@
 namespace PD {
 void GfxOpenGL3::SysInit() {
   Flags |= PDGfxBackendFlags_HasClipRect;
+  GL::BuildDeviceInfo(DeviceInfo);
   std::string vcode = SpirvHelper::SPV2GLSL(
       std::vector<unsigned int>(
           Shaders::VertexShader,
@@ -26,7 +27,7 @@ void GfxOpenGL3::SysInit() {
       330, false);
   PDLOG("Vertex: \n{}", vcode);
   PDLOG("Fragment: \n{}", fcode);
-  pShader = CreateShaderProgram(vcode.c_str(), fcode.c_str());
+  pShader = GL::CreateShaderProgram(vcode.c_str(), fcode.c_str());
   glUseProgram(pShader);
   glGenVertexArrays(1, &VAO);
   glBindVertexArray(VAO);

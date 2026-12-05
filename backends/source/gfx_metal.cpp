@@ -201,6 +201,9 @@ void GfxMetal::SysInit() {
     PDERR("GfxMetal::SysInit: No Metal device available");
     return;
   }
+  DeviceInfo.Vendor = "Apple";
+  DeviceInfo.Renderer = [impl->Device.name UTF8String];
+  DeviceInfo.Version = "Metal";
 
   std::string vcode, fcode, ventry, fentry;
   MslBlockInfo ubo, push;

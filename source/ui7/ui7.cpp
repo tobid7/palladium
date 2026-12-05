@@ -455,6 +455,10 @@ PD_API void Context::MetricsMenu(bool* show) {
     m->Label("Os Driver: {}", PD::Os::GetDriverName());
     if (m->BeginTreeNode(
             std::format("Gfx Driver: {}", PD::Gfx::GetDriverName()))) {
+      m->SeparatorText("Device Info");
+      m->Label("Renderer: {}", PD::Gfx::GetDeviceInfo().Renderer);
+      m->Label("Vendor: {}", PD::Gfx::GetDeviceInfo().Vendor);
+      m->Label("Version: {}", PD::Gfx::GetDeviceInfo().Version);
       m->SeparatorText("Features");
       if (PD::Gfx::GetFlags() & PDGfxBackendFlags_HasClipRect)
         m->Label("ClipRects");

@@ -75,6 +75,20 @@ void GfxDirectX9::SysInit() {
   impl = new Impl();
   impl->Device = (IDirect3DDevice9*)pDevice;
   if (impl->Device) {
+    IDirect3D9* d3d = nullptr;
+    D3DDEVICE_CREATION_PARAMETERS cp{};
+    D3DADAPTER_IDENTIFIER9 id{};
+    if (SUCCEEDED(impl->Device->GetDirect3D(&d3d)) &&
+        SUCCEEDED(impl->Device->GetCreationParameters(&cp)) &&
+        SUCCEEDED(d3d->GetAdapterIdentifier(cp.AdapterOrdinal, 0, &id))) {
+      DeviceInfo.Vendor = std::format("0x{:04X}", id.VendorId);
+      DeviceInfo.Renderer = id.Description;
+      DeviceInfo.Version = std::format(
+          "Direct3D 9 ({}.{}.{}.{})", HIWORD(id.DriverVersion.HighPart),
+          LOWORD(id.DriverVersion.HighPart), HIWORD(id.DriverVersion.LowPart),
+          LOWORD(id.DriverVersion.LowPart));
+    }
+    if (d3d) d3d->Release();
     D3DVERTEXELEMENT9 elements[]{
         {0, 0, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION,
          0},

@@ -144,6 +144,11 @@ void GfxCitro3D::SysInit() {
   Flags |= PDGfxBackendFlags_HasClipRect;
   Flags |= PDGfxBackendFlags_ReqPow2;
   Flags |= PDGfxBackendFlags_ApproxSDF;
+  bool n3ds = false;
+  APT_CheckNew3DS(&n3ds);
+  DeviceInfo.Vendor = "DMP";
+  DeviceInfo.Renderer = n3ds ? "PICA200 (New 3DS)" : "PICA200 (Old 3DS)";
+  DeviceInfo.Version = "Unknown";
   impl->pShaderRaw = Pica::AssembleCode(LIShaderCTR);
   impl->pCode = DVLB_ParseFile((uint32_t*)impl->pShaderRaw.data(),
                                impl->pShaderRaw.size());

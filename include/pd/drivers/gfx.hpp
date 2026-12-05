@@ -18,6 +18,13 @@ enum PDGfxBackendFlags_ {
 
 namespace PD {
 
+// Driver info (if present)
+struct GfxDeviceInfo {
+  std::string Vendor = "Unknown";
+  std::string Renderer = "Unknown";
+  std::string Version = "Unknown";
+};
+
 // Pre interface class
 class PD_API GfxDriver : public DriverInterface {
  public:
@@ -46,6 +53,7 @@ class PD_API GfxDriver : public DriverInterface {
   virtual void Draw(const Li::Drawlist& commands) {}
   Li::Texture::Ptr GetWhiteTexture() { return &pWhite; }
   PDGfxBackendFlags GetFlags() { return Flags; }
+  const GfxDeviceInfo& GetDeviceInfo() const { return DeviceInfo; }
 
   size_t GetNumVertices() const { return CountVertices; }
   size_t GetNumIndices() const { return CountIndices; }
@@ -94,6 +102,7 @@ class PD_API GfxDriver : public DriverInterface {
   std::unordered_map<TextureID, Li::Texture> pTextureRegestry;
   Li::Texture pWhite;
   PDGfxBackendFlags Flags = 0;
+  GfxDeviceInfo DeviceInfo;
 };
 
 struct DefaultGfxConfig {
@@ -289,6 +298,9 @@ class PD_API Gfx {
   static PDGfxBackendFlags GetFlags() { return driver->GetFlags(); }
 
   static const char* GetDriverName() { return driver->GetName(); }
+  static const GfxDeviceInfo& GetDeviceInfo() {
+    return driver->GetDeviceInfo();
+  }
 
   static size_t GetNumVertices() { return driver->GetNumVertices(); }
   static size_t GetNumIndices() { return driver->GetNumIndices(); }

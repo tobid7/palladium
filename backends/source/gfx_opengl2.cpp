@@ -74,7 +74,8 @@ void GfxOpenGL2::pSetupShaderAttribs(u32 shader) {
 
 void GfxOpenGL2::SysInit() {
   Flags |= PDGfxBackendFlags_HasClipRect;
-  pShader = CreateShaderProgram(pVertCode, pFragCode);
+  GL::BuildDeviceInfo(DeviceInfo);
+  pShader = GL::CreateShaderProgram(pVertCode, pFragCode);
   glUseProgram(pShader);
   glGenBuffers(1, &VBO);
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
