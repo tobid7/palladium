@@ -2,34 +2,26 @@
     "version": 10,
     "configurePresets": [
         {
-            "name": "3ds-debug",
-            "generator": "Ninja",
-            "displayName": "Nintendo 3DS Debug",
-            "binaryDir": "${sourceDir}/build/3ds-debug",
+            "name": "3ds",
+            "generator": "Ninja Multi-Config",
+            "displayName": "Nintendo 3DS",
+            "binaryDir": "${sourceDir}/build/3ds",
             "toolchainFile": "/opt/devkitPro/cmake/3DS.cmake",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
-            }
-        },
-        {
-            "name": "3ds-release",
-            "generator": "Ninja",
-            "displayName": "Nintendo 3DS Release",
-            "binaryDir": "${sourceDir}/build/3ds-release",
-            "toolchainFile": "/opt/devkitPro/cmake/3DS.cmake",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
             }
         }
     ],
     "buildPresets": [
         {
-            "name": "3ds-release",
-            "configurePreset": "3ds-release"
+            "name": "3ds-debug",
+            "configurePreset": "3ds",
+            "configuration": "Debug"
         },
         {
-            "name": "3ds-debug",
-            "configurePreset": "3ds-debug"
+            "name": "3ds-release",
+            "configurePreset": "3ds",
+            "configuration": "Release"
         }
     ]
 }

@@ -2,32 +2,25 @@
     "version": 10,
     "configurePresets": [
         {
-            "name": "default-debug",
-            "generator": "Ninja",
-            "displayName": "Default Debug",
-            "binaryDir": "${sourceDir}/build/default-debug",
+            "name": "default",
+            "generator": "Ninja Multi-Config",
+            "displayName": "Default",
+            "binaryDir": "${sourceDir}/build/default",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
-            }
-        },
-        {
-            "name": "default-release",
-            "generator": "Ninja",
-            "displayName": "Default Release",
-            "binaryDir": "${sourceDir}/build/default-release",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
             }
         }
     ],
     "buildPresets": [
         {
-            "name": "default-release",
-            "configurePreset": "default-release"
+            "name": "default-debug",
+            "configurePreset": "default",
+            "configuration": "Debug"
         },
         {
-            "name": "default-debug",
-            "configurePreset": "default-debug"
+            "name": "default-release",
+            "configurePreset": "default",
+            "configuration": "Release"
         }
     ]
 }
