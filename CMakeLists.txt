@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.22)
 
-include(GNUInstallDirs)
-
 # Set Project
 project(palladium LANGUAGES C CXX VERSION 0.7.0)
+
+include(GNUInstallDirs)
 
 if(APPLE)
     enable_language(OBJC OBJCXX)

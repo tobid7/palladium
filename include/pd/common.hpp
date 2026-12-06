@@ -79,6 +79,16 @@ void Log(LogLevel lvl, std::format_string<Args...> fmt, Args&&... args) {
   std::string msg = std::format(fmt, std::forward<Args>(args)...);
   Log(msg, lvl);
 }
+template <typename... Args>
+void Error(std::format_string<Args...> fmt, Args&&... args) {
+  std::string msg = std::format(fmt, std::forward<Args>(args)...);
+  Log(msg, LogLevel::Error);
+#ifdef __RTTI
+  throw std::runtime_error(msg);
+#else
+  std::abort();
+#endif
+}
 template <typename T>
 std::string TypeName() {
 #ifdef __RTTI
