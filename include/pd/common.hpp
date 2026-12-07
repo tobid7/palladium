@@ -67,6 +67,8 @@ using u16 = unsigned short;
 using u32 = unsigned int;
 using u64 = unsigned long long;
 using ptr = uintptr_t;
+PD_API bool LogIsColored();
+PD_API void LogSetColored(bool v);
 PD_API void LogFilter(LogLevel minimum);
 PD_API void Log(const std::string& txt, LogLevel lvl = LogLevel::Info);
 template <typename... Args>
@@ -116,12 +118,12 @@ std::string TypeName() {
 #ifdef PD_DEBUG
 #define PDLOG(fmt, ...) \
   PD::Log("[{}:{}]: " fmt, __FILE__, __LINE__, ##__VA_ARGS__)
-#define PDWARN(fmt, ...)                                              \
-  PD::Log(PD::LogLevel::Warning, "[{}:{}]: " fmt, __FILE__, __LINE__, \
-          ##__VA_ARGS__)
-#define PDERR(fmt, ...)                                             \
-  PD::Log(PD::LogLevel::Error, "[{}:{}]: " fmt, __FILE__, __LINE__, \
-          ##__VA_ARGS__)
+#define PDWARN(fmt, ...)                                    \
+  PD::Log(PD::LogLevel::Warning, "[{}:{}]: " fmt, __FILE__, \
+          __LINE__, ##__VA_ARGS__)
+#define PDERR(fmt, ...)                                   \
+  PD::Log(PD::LogLevel::Error, "[{}:{}]: " fmt, __FILE__, \
+          __LINE__, ##__VA_ARGS__)
 #else
 #define PDLOG(fmt, ...)
 #define PDWARN(fmt, ...)
