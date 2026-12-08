@@ -40,12 +40,13 @@ PD_API void Drawlist::Copy(Drawlist& other) {
 
 PD_API void Drawlist::Optimize() {
   if (pCommands.size() <= 1) return;
-  std::stable_sort(pCommands.begin(), pCommands.end(),
-                   [](const Command& a, const Command& b) {
-                     if (a.Layer != b.Layer) return a.Layer < b.Layer;
-                     if (a.SDF != b.SDF) return a.SDF < b.SDF;
-                     return a.Tex < b.Tex;
-                   });
+  auto cmp = [](const Command& a, const Command& b) {
+    if (a.Layer != b.Layer) return a.Layer < b.Layer;
+    if (a.SDF != b.SDF) return a.SDF < b.SDF;
+    return a.Tex < b.Tex;
+  };
+  if (std::is_sorted(pCommands.begin(), pCommands.end(), cmp)) return;
+  std::stable_sort(pCommands.begin(), pCommands.end(), cmp);
 }
 
 PD_API void Drawlist::Clear() {
