@@ -44,7 +44,7 @@ PD_API void Menu::Label(const std::string& label) {
 PD_API bool Menu::Button(const std::string& label) {
   bool ret = false;
   u32 id =
-      Strings::FastHash("btn" + label + std::to_string(pLayout.Objects.size()));
+      Strings::FastHashCat("btn", label, pLayout.Objects.size());
   Container* r = pLayout.FindObject(id);
   if (!r) {
     r = new UI7::Button(label, pIO);
@@ -59,7 +59,7 @@ PD_API bool Menu::Button(const std::string& label) {
 
 PD_API void Menu::Checkbox(const std::string& label, bool& v) {
   u32 id =
-      Strings::FastHash("cbx" + label + std::to_string(pLayout.Objects.size()));
+      Strings::FastHashCat("cbx", label, pLayout.Objects.size());
   Container* r = pLayout.FindObject(id);
   if (!r) {
     r = new UI7::Checkbox(label, v, pIO);
@@ -71,7 +71,7 @@ PD_API void Menu::Checkbox(const std::string& label, bool& v) {
 PD_API bool Menu::InputText(const std::string& label, std::string& text,
                             const std::string& hint, UI7InputTextFlags flags) {
   u32 id =
-      Strings::FastHash("itx" + label + std::to_string(pLayout.Objects.size()));
+      Strings::FastHashCat("itx", label, pLayout.Objects.size());
   Container* r = pLayout.FindObject(id);
   if (!r) {
     r = new UI7::InputText(label, &text, hint, flags, pIO);
@@ -90,7 +90,7 @@ PD_API void Menu::Image(Li::Texture img, fvec2 size, Li::Rect uv) {
 }
 
 PD_API void Menu::ColorEdit(const std::string& label, u32& clr) {
-  u32 id = Strings::FastHash("cle" + label + std::to_string((uintptr_t)&clr));
+  u32 id = Strings::FastHashCat("cle", label, (uintptr_t)&clr);
   auto r = static_cast<UI7::ColorEdit*>(pLayout.FindObject(id));
   if (!r) {
     r = new UI7::ColorEdit(label, &clr, pIO);
@@ -111,7 +111,7 @@ PD_API void Menu::ColorEdit(const std::string& label, u32& clr) {
 
 PD_API void Menu::ColorPicker(const std::string& label, u32& clr,
                               const u32* backup) {
-  u32 id = Strings::FastHash("clp" + label + std::to_string((uintptr_t)&clr));
+  u32 id = Strings::FastHashCat("clp", label, (uintptr_t)&clr);
   auto r = static_cast<UI7::ColorPicker*>(pLayout.FindObject(id));
   if (!r) {
     r = new UI7::ColorPicker(&clr, backup);
@@ -240,7 +240,7 @@ PD_API int Menu::pNumTitleButtons() const {
 
 PD_API u32 Menu::pTitleSym(Li::Drawlist* l, const std::string& n,
                            const fvec2& p) {
-  UI7::ID id(pID.GetName() + n);
+  UI7::ID id(Strings::FastHashCat(pID.GetName(), n));
   fvec2 s = pTitleButtonSize();
   bool held = pIO.InputHandler.IsHeld(id);
   if (!held && !pIO.InputHandler.IsHovered(id, fvec4(p, s))) {
@@ -318,7 +318,7 @@ PD_API void Menu::HandleTitlebarActions() {
   // Collapse
   if (!(Flags & UI7MenuFlags_NoCollapse)) {
     vec2 cpos = pLayout.Pos + pIO.FramePadding;
-    if (pIO.InputHandler.DragObject(UI7::ID(pID.GetName() + "clbse"),
+    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "clbse")),
                                     fvec4(cpos, pTitleButtonSize()))) {
       if (pIO.InputHandler.DragReleased) {
         pIsOpen = !pIsOpen;
@@ -329,7 +329,7 @@ PD_API void Menu::HandleTitlebarActions() {
   fvec2 bpos;
   // Close Logic
   if (pTitleButtonPos(TitleButton_Close, bpos)) {
-    if (pIO.InputHandler.DragObject(UI7::ID(pID.GetName() + "clse"),
+    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "clse")),
                                     fvec4(pLayout.Pos + bpos, bsize))) {
       if (pIO.InputHandler.DragReleased) {
         *pIsShown = !(*pIsShown);
@@ -338,7 +338,7 @@ PD_API void Menu::HandleTitlebarActions() {
   }
   // Maximize Logic
   if (pTitleButtonPos(TitleButton_Maximize, bpos)) {
-    if (pIO.InputHandler.DragObject(UI7::ID(pID.GetName() + "mxbt"),
+    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "mxbt")),
                                     fvec4(pLayout.Pos + bpos, bsize))) {
       if (pIO.InputHandler.DragReleased) {
         SetMaximized(!pIsMaximized);
@@ -347,7 +347,7 @@ PD_API void Menu::HandleTitlebarActions() {
   }
   // Minimize Logic
   if (pTitleButtonPos(TitleButton_Minimize, bpos)) {
-    if (pIO.InputHandler.DragObject(UI7::ID(pID.GetName() + "mnbt"),
+    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "mnbt")),
                                     fvec4(pLayout.Pos + bpos, bsize))) {
       if (pIO.InputHandler.DragReleased) {
         pIsMinimized = true;
@@ -358,7 +358,7 @@ PD_API void Menu::HandleTitlebarActions() {
   if (pCanResize()) {
     fvec2 grip(pIO.ResizeGripSize);
     vec2 cpos = pLayout.Pos + pLayout.Size - grip;
-    if (pIO.InputHandler.DragObject(UI7::ID(pID.GetName() + "rszs"),
+    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "rszs")),
                                     fvec4(cpos, grip))) {
       fvec2 szs = pIO.InputHandler.DragMovedPos() + grip - pLayout.Pos;
       if (szs.x < 30) szs.x = 30;
@@ -369,7 +369,7 @@ PD_API void Menu::HandleTitlebarActions() {
   // Menu Movement
   if (!(Flags & UI7MenuFlags_NoMove) || (Flags & UI7MenuFlags_Maximize)) {
     if (pIO.InputHandler.DragObject(
-            pID.GetName() + "tmv",
+            UI7::ID(Strings::FastHashCat(pID.GetName(), "tmv")),
             fvec4(pLayout.Pos, fvec2(pLayout.Size.x, TitleBarHeight)))) {
       if (pIO.InputHandler.DragDoubleRelease) {
         // maximize on double click (like on windows) if enabled
@@ -402,7 +402,7 @@ PD_API void Menu::DrawBaseLayout() {
                                  UI7::Container* self) {
         l->SetLayer(21);
         float g = io->ResizeGripSize;
-        UI7::ID gid(pID.GetName() + "rszs");
+        UI7::ID gid(Strings::FastHashCat(pID.GetName(), "rszs"));
         UI7Color c = UI7Color_Button;
         if (io->InputHandler.IsHeld(gid)) {
           c = UI7Color_ButtonActive;
@@ -591,7 +591,7 @@ PD_API bool Menu::BeginTreeNode(const ID& id) {
       pl[0].y = pl[1].x;
       pl[1].x = t;
     }
-    UI7::ID tid(pID.GetName() + id.GetName());
+    UI7::ID tid(Strings::FastHashCat(pID.GetName(), id.GetName()));
     UI7Color c = UI7Color_FrameBackground;
     if (io->InputHandler.IsHeld(tid)) {
       c = UI7Color_FrameBackgroundActive;
@@ -607,7 +607,7 @@ PD_API bool Menu::BeginTreeNode(const ID& id) {
   });
   /** Yes this new function handler was created for tree nodes */
   r->AddInputHandler([=, this](IO* io, Container* self) {
-    if (io->InputHandler.DragObject(ID(pID.GetName() + id.GetName()),
+    if (io->InputHandler.DragObject(ID(Strings::FastHashCat(pID.GetName(), id.GetName())),
                                     fvec4(self->FinalPos(), self->GetSize()))) {
       if (io->InputHandler.DragReleased) {
         n->second = !n->second;

@@ -79,7 +79,7 @@ class PD_API Menu {
                 T min = std::numeric_limits<T>::min(),
                 T max = std::numeric_limits<T>::max(), T step = 1,
                 int precision = 1) {
-    u32 id = Strings::FastHash("drd" + label + std::to_string((uintptr_t)data));
+    u32 id = Strings::FastHashCat("drd", label, (uintptr_t)data);
     Container* r = pLayout.FindObject(id);
     if (!r) {
       r = new UI7::DragData<T>(label, data, num_elms, pIO, min, max, step,
@@ -95,7 +95,7 @@ class PD_API Menu {
   void Slider(const std::string& label, T* data,
               T min = std::numeric_limits<T>::min(),
               T max = std::numeric_limits<T>::max(), int precision = 1) {
-    u32 id = Strings::FastHash("drd" + label + std::to_string((uintptr_t)data));
+    u32 id = Strings::FastHashCat("drd", label, (uintptr_t)data);
     Container* r = pLayout.FindObject(id);
     if (!r) {
       r = new UI7::Slider<T>(label, data, pIO, min, max, precision);

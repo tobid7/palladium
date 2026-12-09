@@ -30,6 +30,20 @@ namespace PD {
  * Set of String Utillity Functions
  */
 namespace Strings {
+namespace Detail {
+constexpr u32 FastHashSeed = 5381;
+constexpr u32 FastHashAppend(u32 h, std::string_view s) {
+  for (char c : s) h = (h * 33) + static_cast<u8>(c);
+  return h;
+}
+template <typename T>
+  requires std::is_integral_v<T>
+u32 FastHashAppend(u32 h, T v) {
+  char buf[24];
+  auto r = std::to_chars(buf, buf + sizeof(buf), v);
+  return FastHashAppend(h, std::string_view(buf, r.ptr - buf));
+}
+}  // namespace Detail
 constexpr int HexChar2Int(char c) {
   /** Imagine man hat ne lookup table dafür verwendet :/ */
   if (c >= '0' && c <= '9') return c - '0';
@@ -125,6 +139,17 @@ inline const std::string ToHex(const T& v) {
  * @return 32Bit Hash
  */
 PD_API u32 FastHash(const std::string& s);
+
+/**
+ * Hash parts withour generating a string (zero allocation tech)
+ * @return 32Bit Hash
+ */
+template <typename... Args>
+u32 FastHashCat(const Args&... parts) {
+  u32 h = Detail::FastHashSeed;
+  ((h = Detail::FastHashAppend(h, parts)), ...);
+  return h;
+}
 /**
  * Function to Generate a Compiler Name and Version String
  * Based on their Macros

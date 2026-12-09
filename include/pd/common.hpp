@@ -29,6 +29,7 @@ SOFTWARE.
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -46,6 +47,7 @@ SOFTWARE.
 #include <pd/pd_p_api.hpp>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <typeinfo>
 #include <unordered_map>

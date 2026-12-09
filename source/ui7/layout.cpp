@@ -154,7 +154,7 @@ PD_API fvec4 Layout::pContentClip() const {
 
 PD_API bool Layout::IsScrollDragged() const {
   u32 d = IO.InputHandler.DraggedObject;
-  return d != 0 && (d == (u32)UI7::ID("sbg" + ID.GetName()) ||
+  return d != 0 && (d == Strings::FastHashCat("sbg", ID.GetName()) ||
                     pScrollbarDragged[0] || pScrollbarDragged[1]);
 }
 
@@ -190,7 +190,7 @@ PD_API void Layout::pHandleScrollbar(int axis, const fvec2& view_end) {
   Axis(tsize, other) = sbs;
   tpos += Pos;
 
-  UI7::ID sid("sb" + std::to_string(axis) + ID.GetName());
+  UI7::ID sid(Strings::FastHashCat("sb", axis, ID.GetName()));
   IO.InputHandler.DragObject(sid, fvec4(tpos, tsize));
   bool owned = IO.InputHandler.DraggedObject == (u32)sid;
   float mouse = Axis(PD::Hid::MousePos(), axis) - Axis(Pos, axis);
@@ -272,7 +272,7 @@ PD_API void Layout::HandleScrolling() {
     }
     bool dragged = false;
     if (IO.InputHandler.DragObject(
-            UI7::ID("sbg" + ID.GetName()),
+            UI7::ID(Strings::FastHashCat("sbg", ID.GetName())),
             fvec4(Pos + fvec2(WorkRect.x, WorkRect.y),
                   fvec2(WorkRect.z - WorkRect.x, WorkRect.w - WorkRect.y)))) {
       dragged = true;
@@ -379,7 +379,7 @@ PD_API void Layout::Label(const std::string& label) {
 
 PD_API bool Layout::Button(const std::string& label) {
   bool ret = false;
-  u32 id = Strings::FastHash("btn" + label + std::to_string(Objects.size()));
+  u32 id = Strings::FastHashCat("btn", label, Objects.size());
   Container* r = FindObject(id);
   if (!r) {
     r = new UI7::Button(label, IO);
@@ -393,7 +393,7 @@ PD_API bool Layout::Button(const std::string& label) {
 }
 
 PD_API void Layout::Checkbox(const std::string& label, bool& v) {
-  u32 id = Strings::FastHash("cbx" + label + std::to_string(Objects.size()));
+  u32 id = Strings::FastHashCat("cbx", label, Objects.size());
   Container* r = FindObject(id);
   if (!r) {
     r = new UI7::Checkbox(label, v, IO);

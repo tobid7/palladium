@@ -58,7 +58,7 @@ class ID {
 
   /** Get The ID Initial Name */
   // constexpr const std::string_view& GetNameView() const { return pName; }
-  const std::string GetName() const { return std::string(pName); }
+  const std::string& GetName() const { return pName; }
 
   /** Getter for the raw 32bit int id */
   constexpr const u32& RawID() const { return pID; }
