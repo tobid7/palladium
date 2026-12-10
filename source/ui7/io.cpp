@@ -44,6 +44,7 @@ PD_API void UI7::IO::Update() {
   u64 current = PD::Os::GetTimeNano();
   Delta = static_cast<float>(current - LastTime) / 1000000.f;
   LastTime = current;
+  FrameTime = PD::Os::GetTime();
   DeltaStats.Add(Delta * 1000);
   Time.Update();
   InputHandler.Update();

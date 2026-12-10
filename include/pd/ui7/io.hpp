@@ -58,6 +58,7 @@ class PD_API IO {
   float Framerate = 0.f;
   float Delta = 0.f;
   u64 LastTime = 0;
+  u64 FrameTime = 0;
   TimeStats DeltaStats;
   Timer Time;
   Li::Font* Font = nullptr;

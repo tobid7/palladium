@@ -26,10 +26,11 @@ SOFTWARE.
 namespace PD {
 namespace UI7 {
 PD_API void Container::HandleScrolling(fvec2 scrolling, fvec4 viewport) {
-  if (last_use != 0 && PD::Os::GetTime() - last_use > 5000) {
+  const u64 now = io ? io->FrameTime : PD::Os::GetTime();
+  if (last_use != 0 && now - last_use > 5000) {
     rem = true;
   }
-  last_use = PD::Os::GetTime();
+  last_use = now;
   pos -= scrolling;
   skippable =
       !Li::Math::InBounds(pos, size,
