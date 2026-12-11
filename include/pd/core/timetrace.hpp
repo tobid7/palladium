@@ -161,7 +161,7 @@ class Res {
    * Getter for the traces ID
    * @return Trace ID
    */
-  const std::string GetID() { return id; }
+  const std::string& GetID() const { return id; }
   /**
    * Setter for the Start Value
    * @param v start time
@@ -210,20 +210,22 @@ class Res {
   /** Protocol */
   TimeStats protocol;
 };
-using TraceMap = std::map<std::string, TT::Res>;
+using TraceMap = std::map<std::string, TT::Res, std::less<>>;
 /**
  * Begin a Trace
  * @param id Name of the Trace
+ * @return the trace ref
  */
-PD_API void Beg(const std::string& id);
+PD_API TT::Res& Beg(std::string_view id);
 /**
  * End a Trace
  * @param id Name of the Trace
  */
-PD_API void End(const std::string& id);
+PD_API void End(std::string_view id);
+PD_API void End(TT::Res& trace);
 PD_API TraceMap& GetTraceMap();
-PD_API TT::Res& GetTraceRef(const std::string& id);
-PD_API bool TraceExist(const std::string& id);
+PD_API TT::Res& GetTraceRef(std::string_view id);
+PD_API bool TraceExist(std::string_view id);
 /**
  * Collect Start end end of the trace by tracking
  * when the Scope object goes out of scope
@@ -245,18 +247,18 @@ class Scope {
    * Constructor requiring a Name for the Trace
    * @param id Name of the Trace
    */
-  Scope(const std::string& id) {
-    this->ID = id;
-    Beg(id);
-  }
+  explicit Scope(std::string_view id) : pTrace(&Beg(id)) {}
   /**
    * Deconstructor getting the end time when going out of scope
    */
-  ~Scope() { End(ID); }
+  ~Scope() { End(*pTrace); }
+
+  Scope(const Scope&) = delete;
+  Scope& operator=(const Scope&) = delete;
 
  private:
-  /** Trace Name/ID */
-  std::string ID;
+  /** Trace entry */
+  TT::Res* pTrace;
 };
 }  // namespace TT
 }  // namespace PD

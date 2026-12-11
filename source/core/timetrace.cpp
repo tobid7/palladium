@@ -29,23 +29,26 @@ static TraceMap pTraces;
 
 PD_API TraceMap& GetTraceMap() { return pTraces; }
 
-PD_API TT::Res& GetTraceRef(const std::string& id) {
-  if (!pTraces.count(id)) {
-    pTraces[id] = TT::Res();
-    pTraces[id].SetID(id);
+PD_API TT::Res& GetTraceRef(std::string_view id) {
+  auto it = pTraces.find(id);
+  if (it == pTraces.end()) {
+    it = pTraces.emplace(std::string(id), TT::Res()).first;
+    it->second.SetID(it->first);
   }
-  return pTraces[id];
+  return it->second;
 }
 
-PD_API bool TraceExist(const std::string& id) { return pTraces.count(id); }
+PD_API bool TraceExist(std::string_view id) {
+  return pTraces.find(id) != pTraces.end();
+}
 
-PD_API void Beg(const std::string& id) {
+PD_API TT::Res& Beg(std::string_view id) {
   auto& trace = GetTraceRef(id);
   trace.SetStart(PD::Os::GetTimeNano());
+  return trace;
 }
 
-PD_API void End(const std::string& id) {
-  auto& trace = GetTraceRef(id);
-  trace.SetEnd(PD::Os::GetTimeNano());
-}
+PD_API void End(std::string_view id) { End(GetTraceRef(id)); }
+
+PD_API void End(TT::Res& trace) { trace.SetEnd(PD::Os::GetTimeNano()); }
 }  // namespace PD::TT
