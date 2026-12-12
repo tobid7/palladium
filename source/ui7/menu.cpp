@@ -44,7 +44,7 @@ PD_API void Menu::Label(const std::string& label) {
 PD_API bool Menu::Button(const std::string& label) {
   bool ret = false;
   u32 id =
-      Strings::FastHashCat("btn", label, pLayout.Objects.size());
+      Strings::FastHashCat("btn", label, pLayout.ObjectCount());
   Container* r = pLayout.FindObject(id);
   if (!r) {
     r = new UI7::Button(label, pIO);
@@ -59,19 +59,20 @@ PD_API bool Menu::Button(const std::string& label) {
 
 PD_API void Menu::Checkbox(const std::string& label, bool& v) {
   u32 id =
-      Strings::FastHashCat("cbx", label, pLayout.Objects.size());
+      Strings::FastHashCat("cbx", label, pLayout.ObjectCount());
   Container* r = pLayout.FindObject(id);
   if (!r) {
     r = new UI7::Checkbox(label, v, pIO);
     r->SetID(id);
   }
+  static_cast<UI7::Checkbox*>(r)->Bind(v);
   pLayout.AddObject(r);
 }
 
 PD_API bool Menu::InputText(const std::string& label, std::string& text,
                             const std::string& hint, UI7InputTextFlags flags) {
   u32 id =
-      Strings::FastHashCat("itx", label, pLayout.Objects.size());
+      Strings::FastHashCat("itx", label, pLayout.ObjectCount());
   Container* r = pLayout.FindObject(id);
   if (!r) {
     r = new UI7::InputText(label, &text, hint, flags, pIO);

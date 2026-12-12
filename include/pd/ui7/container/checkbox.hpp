@@ -42,11 +42,14 @@ class PD_API Checkbox : public Container {
    * @param io IO Reference
    */
   Checkbox(const std::string& label, bool& usr_ref, UI7::IO& io)
-      : usr_ref(usr_ref) {
+      : usr_ref(&usr_ref) {
     this->label = label;
     this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~Checkbox() = default;
+
+  /** Bind the user bool as objects are reused */
+  void Bind(bool& v) { usr_ref = &v; }
   /**
    * Override for the Input Handler
    * @note This function is usally called by Menu::Update
@@ -67,7 +70,7 @@ class PD_API Checkbox : public Container {
   fvec2 cbs = fvec2(18);  ///< Checkbox size
   UI7Color color = UI7Color_FrameBackground;  ///< Checkbox background Color
   std::string label;                          ///< Checkbox Label
-  bool& usr_ref;                              ///< User bool reference
+  bool* usr_ref;                              ///< User bool (rebound per frame)
 };
 }  // namespace UI7
 }  // namespace PD

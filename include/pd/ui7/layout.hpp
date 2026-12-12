@@ -221,8 +221,13 @@ class PD_API Layout {
   // Helper func to calculate clip rects
   fvec4 pContentClip() const;
 
-  // Objects
-  std::list<Container*> Objects;
+  size_t ObjectCount() const { return Objects.size() + FrontObjects.size(); }
+
+  // Objects (front is used in reverse first)
+  // this way we are able to have zero allocation per frame for the object
+  // pointers
+  std::vector<Container*> Objects;
+  std::vector<Container*> FrontObjects;
   std::vector<Container*> IDObjects;
 };
 }  // namespace UI7

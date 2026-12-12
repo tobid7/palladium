@@ -112,7 +112,7 @@ PD_API void Layout::AddObjectEx(Container* obj, u32 flags) {
     }
   }
   if (flags & UI7LytAdd_Front) {
-    Objects.push_front(obj);
+    FrontObjects.push_back(obj);
   } else {
     Objects.push_back(obj);
   }
@@ -331,7 +331,7 @@ PD_API void Layout::Update() {
   if (Size == fvec2(0.f)) {
     Size = fvec2(MaxPosition) + IO.MenuPadding * 2;
   }
-  for (auto& it : Objects) {
+  auto process = [&](Container* it) {
     if (it->GetID() != 0 && !FindObject(it->GetID())) {
       IDObjects.push_back(it);
     }
@@ -347,7 +347,12 @@ PD_API void Layout::Update() {
       it->PostDraw();
       IO.InputHandler.ResetClip();
     }
+  };
+  // reverse front and normal back objects order
+  for (auto it = FrontObjects.rbegin(); it != FrontObjects.rend(); ++it) {
+    process(*it);
   }
+  for (auto* it : Objects) process(it);
 
   for (auto it = IDObjects.begin(); it != IDObjects.end();) {
     if ((*it)->Removable()) {
@@ -359,6 +364,7 @@ PD_API void Layout::Update() {
   }
 
   Objects.clear();
+  FrontObjects.clear();
   WorkRect = fvec4(fvec2(WorkRect.x, WorkRect.y), Size - IO.MenuPadding);
   CursorInit();
   HandleScrolling();
@@ -379,7 +385,7 @@ PD_API void Layout::Label(const std::string& label) {
 
 PD_API bool Layout::Button(const std::string& label) {
   bool ret = false;
-  u32 id = Strings::FastHashCat("btn", label, Objects.size());
+  u32 id = Strings::FastHashCat("btn", label, ObjectCount());
   Container* r = FindObject(id);
   if (!r) {
     r = new UI7::Button(label, IO);
@@ -393,12 +399,13 @@ PD_API bool Layout::Button(const std::string& label) {
 }
 
 PD_API void Layout::Checkbox(const std::string& label, bool& v) {
-  u32 id = Strings::FastHashCat("cbx", label, Objects.size());
+  u32 id = Strings::FastHashCat("cbx", label, ObjectCount());
   Container* r = FindObject(id);
   if (!r) {
     r = new UI7::Checkbox(label, v, IO);
     r->SetID(id);
   }
+  static_cast<UI7::Checkbox*>(r)->Bind(v);
   AddObject(r);
 }
 

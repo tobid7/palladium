@@ -37,7 +37,7 @@ PD_API void Checkbox::HandleInput() {
   fvec4 r(FinalPos(), size);
   if (io->InputHandler.DragObject(this->GetID(), r)) {
     if (io->InputHandler.DragReleased) {
-      usr_ref = !usr_ref;
+      *usr_ref = !*usr_ref;
     }
   }
   if (io->InputHandler.IsHeld(this->GetID())) {
@@ -54,7 +54,7 @@ PD_API void Checkbox::Draw() {
   list->SetFont(GetFont());
   list->PathRect(FinalPos(), FinalPos() + cbs, io->FrameRounding);
   list->PathFill(io->Theme.Get(color));
-  if (usr_ref) {
+  if (*usr_ref) {
     list->PathRect(FinalPos() + 2, FinalPos() + cbs - 2, io->FrameRounding);
     list->PathFill(io->Theme.Get(UI7Color_Checkmark));
   }
