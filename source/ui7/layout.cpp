@@ -378,7 +378,7 @@ PD_API void Layout::Update() {
 PD_API void Layout::Label(const std::string& label) {
   // Layout API
   auto r = IO.LabelPool.Allocate();
-  *r = UI7::Label(label, IO);
+  r->Set(label, IO);
   // r->SetClipRect(fvec4(GetPosition(), GetSize()));
   AddObject(r);
 }

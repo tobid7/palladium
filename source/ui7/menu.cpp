@@ -37,7 +37,7 @@ Menu::Menu(const ID& id, IO& io) : pLayout(id, io), pIO(io), pID(id) {
 PD_API void Menu::Label(const std::string& label) {
   // Layout API
   auto r = pIO.LabelPool.Allocate();
-  *r = UI7::Label(label, pIO);
+  r->Set(label, pIO);
   pLayout.AddObject(r);
 }
 

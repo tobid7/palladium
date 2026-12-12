@@ -46,7 +46,9 @@ class PD_API Menu {
   void Label(const std::string& label);
   template <typename... Args>
   void Label(std::format_string<Args...> s, Args&&... args) {
-    Label(std::format(s, std::forward<Args>(args)...));
+    auto r = pIO.LabelPool.Allocate();
+    r->SetFmt(pIO, s, std::forward<Args>(args)...);
+    pLayout.AddObject(r);
   }
   /**
    * Render a Button

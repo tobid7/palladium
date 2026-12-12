@@ -57,7 +57,9 @@ class PD_API Layout {
   void Label(const std::string& label);
   template <typename... Args>
   void Label(std::format_string<Args...> s, Args&&... args) {
-    Label(std::format(s, std::forward<Args>(args)...));
+    auto r = IO.LabelPool.Allocate();
+    r->SetFmt(IO, s, std::forward<Args>(args)...);
+    AddObject(r);
   }
   /**
    * Render a Button

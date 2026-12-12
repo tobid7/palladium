@@ -38,12 +38,21 @@ class PD_API Label : public Container {
    * @param label Label [Text] to Draw
    * @param lr Renderer Reference
    */
-  Label(const std::string& label, IO& io) {
-    this->label = label;
-    this->tdim = io.Font->GetTextBounds(label.c_str(), io.FontScale);
-    this->SetSize(tdim);
-  }
+  Label(const std::string& label, IO& io) { Set(label, io); }
   ~Label() = default;
+
+  /** Set label into pool entry instead of reconstructing every single label */
+  void Set(std::string_view text, IO& io) {
+    label.assign(text);
+    pMeasure(io);
+  }
+  /** format into the label instead of tmp allocating */
+  template <typename... Args>
+  void SetFmt(IO& io, std::format_string<Args...> s, Args&&... args) {
+    label.clear();
+    std::format_to(std::back_inserter(label), s, std::forward<Args>(args)...);
+    pMeasure(io);
+  }
 
   /**
    * Override for the Rendering Handler
@@ -63,6 +72,11 @@ class PD_API Label : public Container {
   }
 
  private:
+  void pMeasure(IO& io) {
+    tdim = io.Font->GetTextBounds(label.c_str(), io.FontScale);
+    SetSize(tdim);
+  }
+
   fvec2 tdim;                      ///< Text Size
   UI7Color color = UI7Color_Text;  ///< Color
   std::string label;               ///< Text to Render
