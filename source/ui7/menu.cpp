@@ -34,62 +34,6 @@ Menu::Menu(const ID& id, IO& io) : pLayout(id, io), pIO(io), pID(id) {
   pLayout.CursorInit();
 }
 
-PD_API void Menu::Label(const std::string& label) {
-  // Layout API
-  auto r = pIO.LabelPool.Allocate();
-  r->Set(label, pIO);
-  pLayout.AddObject(r);
-}
-
-PD_API bool Menu::Button(const std::string& label) {
-  bool ret = false;
-  u32 id =
-      Strings::FastHashCat("btn", label, pLayout.ObjectCount());
-  Container* r = pLayout.FindObject(id);
-  if (!r) {
-    r = new UI7::Button(label, pIO);
-    r->SetID(id);
-  }
-  pLayout.AddObject(r);
-  if (!r->Skippable()) {
-    ret = reinterpret_cast<UI7::Button*>(r)->IsPressed();
-  }
-  return ret;
-}
-
-PD_API void Menu::Checkbox(const std::string& label, bool& v) {
-  u32 id =
-      Strings::FastHashCat("cbx", label, pLayout.ObjectCount());
-  Container* r = pLayout.FindObject(id);
-  if (!r) {
-    r = new UI7::Checkbox(label, v, pIO);
-    r->SetID(id);
-  }
-  static_cast<UI7::Checkbox*>(r)->Bind(v);
-  pLayout.AddObject(r);
-}
-
-PD_API bool Menu::InputText(const std::string& label, std::string& text,
-                            const std::string& hint, UI7InputTextFlags flags) {
-  u32 id =
-      Strings::FastHashCat("itx", label, pLayout.ObjectCount());
-  Container* r = pLayout.FindObject(id);
-  if (!r) {
-    r = new UI7::InputText(label, &text, hint, flags, pIO);
-    r->SetID(id);
-  }
-  auto* it = static_cast<UI7::InputText*>(r);
-  it->SetRef(&text);
-  pLayout.AddObject(r);
-  return it->ConsumeChanged();
-}
-
-PD_API void Menu::Image(Li::Texture img, fvec2 size, Li::Rect uv) {
-  auto r = pIO.ImagePool.Allocate();
-  *r = UI7::Image(img, size, uv);
-  pLayout.AddObject(r);
-}
-
 PD_API void Menu::ColorEdit(const std::string& label, u32& clr) {
   u32 id = Strings::FastHashCat("cle", label, (uintptr_t)&clr);
   auto r = static_cast<UI7::ColorEdit*>(pLayout.FindObject(id));

@@ -415,5 +415,20 @@ PD_API void Layout::Image(Li::Texture img, fvec2 size, Li::Rect uv) {
   AddObject(r);
 }
 
+PD_API bool Layout::InputText(const std::string& label, std::string& text,
+                              const std::string& hint,
+                              UI7InputTextFlags flags) {
+  u32 id = Strings::FastHashCat("itx", label, ObjectCount());
+  Container* r = FindObject(id);
+  if (!r) {
+    r = new UI7::InputText(label, &text, hint, flags, IO);
+    r->SetID(id);
+  }
+  auto* it = static_cast<UI7::InputText*>(r);
+  it->SetRef(&text);
+  AddObject(r);
+  return it->ConsumeChanged();
+}
+
 }  // namespace UI7
 }  // namespace PD

@@ -39,82 +39,35 @@ class PD_API Menu {
   Menu(const UI7::ID& id, UI7::IO& pIO);
   ~Menu() {}
 
-  /**
-   * Render a Simple Label
-   * @param label The text to draw
-   */
-  void Label(const std::string& label);
+  void Label(const std::string& label) { pLayout.Label(label); }
   template <typename... Args>
   void Label(std::format_string<Args...> s, Args&&... args) {
-    auto r = pIO.LabelPool.Allocate();
-    r->SetFmt(pIO, s, std::forward<Args>(args)...);
-    pLayout.AddObject(r);
+    pLayout.Label(s, std::forward<Args>(args)...);
   }
-  /**
-   * Render a Button
-   * @param label The buttons text
-   * @return if the button was pressed
-   */
-  bool Button(const std::string& label);
-  /**
-   * Render a Checkbox
-   * @param label Label of the Checkbox
-   * @param v A value to update
-   */
-  void Checkbox(const std::string& label, bool& v);
-  /**
-   * Render an Image
-   * @param img Texture reference of the image
-   * @param size a Custom Size if needed
-   */
-  void Image(Li::Texture img, fvec2 size = 0.f, Li::Rect uv = fvec4(0));
-  /**
-   * Render a Drag Object witth any supported type:
-   * [`int`, `float`, `double`, `u8`, `u16`, `u32`]
-   * @param label Name of the Drag
-   * @param data Reference to Data Object (can be multiple as well)
-   * @param num_elements Defien the number of Elements in the Data addr
-   * @param precission Difine the Format string len for float/double
-   */
+  bool Button(const std::string& label) { return pLayout.Button(label); }
+  void Checkbox(const std::string& label, bool& v) {
+    pLayout.Checkbox(label, v);
+  }
+  void Image(Li::Texture img, fvec2 size = 0.f, Li::Rect uv = fvec4(0)) {
+    pLayout.Image(img, size, uv);
+  }
   template <typename T>
   void DragData(const std::string& label, T* data, size_t num_elms = 1,
                 T min = std::numeric_limits<T>::min(),
                 T max = std::numeric_limits<T>::max(), T step = 1,
                 int precision = 1) {
-    u32 id = Strings::FastHashCat("drd", label, (uintptr_t)data);
-    Container* r = pLayout.FindObject(id);
-    if (!r) {
-      r = new UI7::DragData<T>(label, data, num_elms, pIO, min, max, step,
-                               precision);
-      // Isnt This exactly the same line???
-      // r = UI7::DragData<T>::New(label, data, num_elms, pIO, min, max, step,
-      //                          precision);
-      r->SetID(id);
-    }
-    pLayout.AddObject(r);
+    pLayout.DragData(label, data, num_elms, min, max, step, precision);
   }
   template <typename T>
   void Slider(const std::string& label, T* data,
               T min = std::numeric_limits<T>::min(),
               T max = std::numeric_limits<T>::max(), int precision = 1) {
-    u32 id = Strings::FastHashCat("drd", label, (uintptr_t)data);
-    Container* r = pLayout.FindObject(id);
-    if (!r) {
-      r = new UI7::Slider<T>(label, data, pIO, min, max, precision);
-      r->SetID(id);
-    }
-    pLayout.AddObject(r);
+    pLayout.Slider(label, data, min, max, precision);
   }
-  /**
-   * Single line text input
-   * @param label Label
-   * @param text Text to edit
-   * @param hint Hint shown if text is empty
-   * @param flags InputText flags
-   * @return true if the text changed
-   */
   bool InputText(const std::string& label, std::string& text,
-                 const std::string& hint = "", UI7InputTextFlags flags = 0);
+                 const std::string& hint = "", UI7InputTextFlags flags = 0) {
+    return pLayout.InputText(label, text, hint, flags);
+  }
   void ColorEdit(const std::string& label, u32& clr);
   void ColorPicker(const std::string& label, u32& clr,
                    const u32* backup = nullptr);

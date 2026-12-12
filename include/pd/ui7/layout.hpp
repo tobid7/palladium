@@ -113,6 +113,16 @@ class PD_API Layout {
     }
     AddObject(r);
   }
+  /**
+   * Single line text input
+   * @param label Label
+   * @param text Text to edit
+   * @param hint Hint shown if text is empty
+   * @param flags InputText flags
+   * @return true if the text changed
+   */
+  bool InputText(const std::string& label, std::string& text,
+                 const std::string& hint = "", UI7InputTextFlags flags = 0);
 
   /** SECTION OTHERSTUFF */
 
