@@ -125,6 +125,9 @@ class GfxDriverBase : public GfxDriver {
 
   void Init() override {
     SysInit();
+    // Need to keep old data until the frame is drawn
+    pVtxPool.SetLateFree(true);
+    pIdxPool.SetLateFree(true);
     std::vector<u8> img(16 * 16 * 4, 0xff);
     pWhite = LoadTexture(img, 16, 16);
   }
@@ -244,6 +247,8 @@ class GfxDriverBase : public GfxDriver {
   const u16& GetIndex(size_t loc) const override { return pIdxPool[loc]; }
 
   void ResetPools() override {
+    pVtxPool.FreeLate();
+    pIdxPool.FreeLate();
     pVtxPool.NoReset();
     pIdxPool.NoReset();
   }
