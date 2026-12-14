@@ -36,6 +36,7 @@ namespace UI7 {
 class Label;
 class Image;
 class DynObj;
+class ProgressBar;
 class PD_API IO {
  public:
   IO();
@@ -96,6 +97,7 @@ class PD_API IO {
   // Pools
   PD::Pool<UI7::Label> LabelPool;
   PD::Pool<UI7::Image> ImagePool;
+  PD::Pool<UI7::ProgressBar> ProgressBarPool;
   PD::Pool<UI7::DynObj> DynObjPool;
 
   // DrawlistApi

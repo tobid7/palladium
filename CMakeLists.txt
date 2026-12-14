@@ -75,6 +75,7 @@ set(PD_SOURCES
     source/ui7/container/image.cpp
     source/ui7/container/inputtext.cpp
     source/ui7/container/label.cpp
+    source/ui7/container/progressbar.cpp
     source/ui7/container/slider.cpp
 
     # Ultra

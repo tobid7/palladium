@@ -415,6 +415,18 @@ PD_API void Layout::Image(Li::Texture img, fvec2 size, Li::Rect uv) {
   AddObject(r);
 }
 
+PD_API void Layout::ProgressBar(float value, std::string_view label,
+                                float width) {
+  auto r = IO.ProgressBarPool.Allocate();
+  const bool fill = width <= 0.f;
+  if (fill) {
+    width =
+        std::max(0.f, WorkRect.z - IO.MenuPadding.x - InitialCursorOffset.x);
+  }
+  r->Set(value, label, fvec2(width, IO.ItemRowHeight + 4.f));
+  AddObjectEx(r, fill ? UI7LytAdd_FillWidth : 0);
+}
+
 PD_API bool Layout::InputText(const std::string& label, std::string& text,
                               const std::string& hint,
                               UI7InputTextFlags flags) {

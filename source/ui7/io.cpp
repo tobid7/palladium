@@ -57,5 +57,6 @@ PD_API void UI7::IO::Update() {
   LabelPool.ResetFast();
   DynObjPool.ResetFast();
   ImagePool.ResetFast();
+  ProgressBarPool.ResetFast();
 }
 }  // namespace PD

@@ -80,6 +80,14 @@ class PD_API Layout {
    */
   void Image(Li::Texture img, fvec2 size = 0.f, Li::Rect uv = fvec4(0));
   /**
+   * Render a Progressbar
+   * @param value Progress [0.0 - 1.0]
+   * @param label Optional text centered on the bar
+   * @param width Width of the bar
+   */
+  void ProgressBar(float value, std::string_view label = {},
+                   float width = 0.f);
+  /**
    * Render a Drag Object witth any supported type:
    * [`int`, `float`, `double`, `u8`, `u16`, `u32`]
    * @param label Name of the Drag

@@ -51,6 +51,10 @@ class PD_API Menu {
   void Image(Li::Texture img, fvec2 size = 0.f, Li::Rect uv = fvec4(0)) {
     pLayout.Image(img, size, uv);
   }
+  void ProgressBar(float value, std::string_view label = {},
+                   float width = 0.f) {
+    pLayout.ProgressBar(value, label, width);
+  }
   template <typename T>
   void DragData(const std::string& label, T* data, size_t num_elms = 1,
                 T min = std::numeric_limits<T>::min(),

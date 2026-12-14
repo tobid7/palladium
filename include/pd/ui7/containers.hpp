@@ -31,4 +31,5 @@ SOFTWARE.
 #include <pd/ui7/container/image.hpp>
 #include <pd/ui7/container/inputtext.hpp>
 #include <pd/ui7/container/label.hpp>
+#include <pd/ui7/container/progressbar.hpp>
 #include <pd/ui7/container/slider.hpp>
