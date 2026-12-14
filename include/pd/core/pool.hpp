@@ -16,6 +16,7 @@ class Pool {
 
   Pool() = default;
   ~Pool() {
+    FreeLate();
     if (pData) {
       for (size_t i = 0; i < pCap; i++) {
         std::allocator_traits<Alloc>::destroy(pAlloc, &pData[i]);
@@ -71,7 +72,11 @@ class Pool {
       for (size_t i = 0; i < pCap; i++) {
         std::allocator_traits<Alloc>::destroy(pAlloc, &pData[i]);
       }
-      pAlloc.deallocate(pData, pCap);
+      if (pLateFree) {
+        pLate.push_back({pData, pCap});
+      } else {
+        pAlloc.deallocate(pData, pCap);
+      }
     }
     for (size_t i = pPos; i < ncap; i++) {
       std::allocator_traits<Alloc>::construct(pAlloc, &nu[i]);
@@ -104,6 +109,13 @@ class Pool {
           TypeName<T>());
     }
     pPos = 0;
+  }
+
+  void SetLateFree(bool v) { pLateFree = v; }
+
+  void FreeLate() {
+    for (auto& [ptr, cap] : pLate) pAlloc.deallocate(ptr, cap);
+    pLate.clear();
   }
 
   /** THE ILLEGAL RESET FUNC */
@@ -161,5 +173,7 @@ class Pool {
   size_t pPos = 0;
   Alloc pAlloc;
   T* pData = nullptr;
+  bool pLateFree = false;
+  std::vector<std::pair<T*, size_t>> pLate;
 };
 }  // namespace PD
