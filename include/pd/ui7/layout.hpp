@@ -141,6 +141,8 @@ class PD_API Layout {
   void SetPosition(const fvec2& v) { Pos = v; }
   const fvec2& GetSize() const { return Size; }
   void SetSize(const fvec2& v) { Size = v; }
+  /** Rounded coords fix (as func) */
+  void FixCoords();
 
   Li::Drawlist& GetDrawList() { return DrawList; }
 

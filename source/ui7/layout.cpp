@@ -41,6 +41,13 @@ PD_API Layout::~Layout() {
 
 PD_API void Layout::CursorInit() { Cursor = fvec2(WorkRect.x, WorkRect.y); }
 
+PD_API void Layout::FixCoords() {
+  Pos.x = std::floor(Pos.x);
+  Pos.y = std::floor(Pos.y);
+  Size.x = std::round(Size.x);
+  Size.y = std::round(Size.y);
+}
+
 PD_API void Layout::SameLine() {
   BackupCursor = LastObjSize;
   Cursor = SamelineCursor;

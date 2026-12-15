@@ -500,12 +500,8 @@ PD_API void Menu::Update() {
     pLayout.WorkRect.y = pIO.MenuPadding.y;
   }
   pUpdateScrollAnim();
-  // TODO: Add function to layout to fix out this the folowing problem
   // Make sure windows have fully rounded coords
-  pLayout.Pos.x = std::floor(pLayout.Pos.x);
-  pLayout.Pos.y = std::floor(pLayout.Pos.y);
-  pLayout.Size.x = std::round(pLayout.Size.x);
-  pLayout.Size.y = std::round(pLayout.Size.y);
+  pLayout.FixCoords();
   DrawBaseLayout();
   pLayout.Update();
 }
