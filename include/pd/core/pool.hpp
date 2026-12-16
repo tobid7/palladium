@@ -56,7 +56,7 @@ class Pool {
   }
 
   void Put(size_t idx, const T& elem) {
-    if (idx >= pCap) ExpandIf(idx);
+    if (idx >= pCap) ExpandIf(idx + 1 - pPos);
     pData[idx] = elem;
   }
 
