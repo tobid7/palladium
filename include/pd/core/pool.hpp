@@ -29,6 +29,16 @@ class Pool {
   static Pool* Create(size_t size) { return new Pool(size); }
 
   void Init(size_t size) {
+    if (pData) {
+      for (size_t i = 0; i < pCap; i++) {
+        std::allocator_traits<Alloc>::destroy(pAlloc, &pData[i]);
+      }
+      if (pLateFree) {
+        pLate.push_back({pData, pCap});
+      } else {
+        pAlloc.deallocate(pData, pCap);
+      }
+    }
     pPos = 0;
     pCap = size;
     pData = pAlloc.allocate(size);
