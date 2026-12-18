@@ -87,6 +87,14 @@ static void Checker(Li::Drawlist* l, const fvec4& r, float c) {
 static fvec2 Pos(const fvec4& r) { return fvec2(r.x, r.y); }
 static fvec2 Size(const fvec4& r) { return fvec2(r.z, r.w); }
 
+static void FrameBorder(Li::Drawlist* l, const IO* io, const fvec4& r,
+                        float rounding = 0.f) {
+  if (!io->ShowFrameBorder) return;
+  l->PathRect(Pos(r) + 0.5f, Pos(r) + Size(r) - 0.5f, rounding);
+  l->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                LiDrawFlags_Close | LiDrawFlags_AA);
+}
+
 static void MarkHz(Li::Drawlist* l, const fvec4& r, float y) {
   y = std::round(y);
   l->DrawRectFilled(fvec2(r.x - 1.f, y - 2.f), fvec2(r.z + 2.f, 4.f),
@@ -128,7 +136,9 @@ PD_API void ColorEdit::Draw() {
   list->PathRect(p, p + rh, io->FrameRounding);
   list->PathFill(c, LiDrawFlags_AA);
   bool held = io->InputHandler.IsHeld(this->GetID());
-  if (held || io->InputHandler.IsHovered(this->GetID(), fvec4(p, size))) {
+  if (!held && !io->InputHandler.IsHovered(this->GetID(), fvec4(p, size))) {
+    FrameBorder(list, io, fvec4(p, fvec2(rh)), io->FrameRounding);
+  } else {
     list->PathRect(p + 0.5f, p + rh - 0.5f, io->FrameRounding);
     list->PathStroke(io->Theme.Get(held ? UI7Color_Text : UI7Color_Border), 1,
                      LiDrawFlags_Close | LiDrawFlags_AA);
@@ -285,6 +295,7 @@ PD_API void ColorPicker::Draw() {
     list->PathRect(Pos(rTab[i]), Pos(rTab[i]) + Size(rTab[i]),
                    io->FrameRounding);
     list->PathFill(th.Get(tc), LiDrawFlags_AA);
+    FrameBorder(list, io, rTab[i], io->FrameRounding);
   }
 
   if (io->ColorPickerMode == 0) {
@@ -295,6 +306,7 @@ PD_API void ColorPicker::Draw() {
                                    Color(0, 0, 0, 0), Color(0, 0, 0),
                                    Color(0, 0, 0));
     fvec2 sp(rSV.x + s * rSV.z, rSV.y + (1.f - v) * rSV.w);
+    FrameBorder(list, io, rSV);
     list->PushClipRect(rSV);
     list->DrawCircle(sp, 5.f, Color(0, 0, 0), 16, 2, LiDrawFlags_AA);
     list->DrawCircle(sp, 4.f, Color(255, 255, 255), 16, 1, LiDrawFlags_AA);
@@ -307,12 +319,14 @@ PD_API void ColorPicker::Draw() {
       list->DrawRectFilledMultiColor(fvec2(rHue.x, rHue.y + i * sg),
                                      fvec2(rHue.z, sg), a, a, b, b);
     }
+    FrameBorder(list, io, rHue);
     MarkHz(list, rHue, rHue.y + h * rHue.w);
 
     Checker(list, rAlpha, std::floor(rAlpha.z * 0.5f));
     Color t = o;
     t.a = 0;
     list->DrawRectFilledMultiColor(Pos(rAlpha), Size(rAlpha), o, o, t, t);
+    FrameBorder(list, io, rAlpha);
     MarkHz(list, rAlpha, rAlpha.y + (1.f - c.a / 255.f) * rAlpha.w);
   } else {
     u8 cv[4] = {c.r, c.g, c.b, c.a};
@@ -328,17 +342,21 @@ PD_API void ColorPicker::Draw() {
       }
       list->DrawRectFilledMultiColor(Pos(rBar[i]), Size(rBar[i]), lo, hi, hi,
                                      lo);
+      FrameBorder(list, io, rBar[i]);
       MarkVt(list, rBar[i], rBar[i].x + cv[i] / 255.f * rBar[i].z);
     }
   }
 
   Checker(list, rNew, std::floor(rNew.w * 0.5f));
   list->DrawRectFilled(Pos(rNew), Size(rNew), c);
+  FrameBorder(list, io, rNew);
   if (backup) {
     Checker(list, rOld, std::floor(rOld.w * 0.5f));
     list->DrawRectFilled(Pos(rOld), Size(rOld), *backup);
     bool held = ih.IsHeld(id + 10);
-    if (held || ih.IsHovered(id + 10, rOld)) {
+    if (!held && !ih.IsHovered(id + 10, rOld)) {
+      FrameBorder(list, io, rOld);
+    } else {
       list->DrawRect(Pos(rOld) + 0.5f, Size(rOld) - 1.f,
                      th.Get(held ? UI7Color_Text : UI7Color_Border));
     }

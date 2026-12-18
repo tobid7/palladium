@@ -54,6 +54,12 @@ PD_API void Checkbox::Draw() {
   list->SetFont(GetFont());
   list->PathRect(FinalPos(), FinalPos() + cbs, io->FrameRounding);
   list->PathFill(io->Theme.Get(color));
+  if (io->ShowFrameBorder) {
+    list->PathRect(FinalPos() + 0.5f, FinalPos() + cbs - 0.5f,
+                   io->FrameRounding);
+    list->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                     LiDrawFlags_Close | LiDrawFlags_AA);
+  }
   if (*usr_ref) {
     list->PathRect(FinalPos() + 2, FinalPos() + cbs - 2, io->FrameRounding);
     list->PathFill(io->Theme.Get(UI7Color_Checkmark));

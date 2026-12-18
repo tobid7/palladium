@@ -93,6 +93,13 @@ PD_API void DragData<T>::Draw() {
                    FinalPos() + fvec2(off_x, 0) + td + io->FramePadding,
                    io->FrameRounding);
     list->PathFill(io->Theme.Get(c));
+    if (io->ShowFrameBorder) {
+      const fvec2 bp = FinalPos() + fvec2(off_x, 0);
+      list->PathRect(bp + 0.5f, bp + td + io->FramePadding - 0.5f,
+                     io->FrameRounding);
+      list->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                       LiDrawFlags_Close | LiDrawFlags_AA);
+    }
     list->LayerUp();
     list->DrawTextEx(FinalPos() + fvec2(off_x, 0), p.c_str(),
                      io->Theme.Get(UI7Color_Text), LiTextFlags_AlignMid,

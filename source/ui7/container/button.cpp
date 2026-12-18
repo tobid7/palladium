@@ -55,6 +55,12 @@ PD_API void Button::Draw() {
   list->SetFont(GetFont());
   list->PathRect(FinalPos(), FinalPos() + size, io->FrameRounding);
   list->PathFill(io->Theme.Get(color));
+  if (io->ShowFrameBorder) {
+    list->PathRect(FinalPos() + 0.5f, FinalPos() + size - 0.5f,
+                   io->FrameRounding);
+    list->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                     LiDrawFlags_Close | LiDrawFlags_AA);
+  }
   list->LayerUp();
   list->DrawText(FinalPos() + size * 0.5 - tdim * 0.5, label.c_str(),
                  io->Theme.Get(UI7Color_Text));

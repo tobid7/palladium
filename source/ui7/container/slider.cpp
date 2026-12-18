@@ -89,6 +89,13 @@ PD_API void Slider<T>::Draw() {
                  FinalPos() + fvec2(slp + slw - 2, td.y - 2) + io->FramePadding,
                  io->FrameRounding);
   list->PathFill(io->Theme.Get(UI7Color_ButtonActive));
+  if (io->ShowFrameBorder) {
+    list->PathRect(FinalPos() + 0.5f,
+                   FinalPos() + fvec2(width, td.y) + io->FramePadding - 0.5f,
+                   io->FrameRounding);
+    list->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                     LiDrawFlags_Close | LiDrawFlags_AA);
+  }
   list->LayerUp();
   list->DrawTextEx(FinalPos(), p.c_str(), io->Theme.Get(UI7Color_Text),
                    LiTextFlags_AlignMid, fvec2(width, td.y) + io->FramePadding);

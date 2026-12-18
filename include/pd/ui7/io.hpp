@@ -74,7 +74,7 @@ class PD_API IO {
   float ScrollbarSize = 8.f;       // Thickness of menu scrollbars
   float ResizeGripSize = 20.f;     // Size of the menu resize grip
   bool ShowMenuBorder = true;
-  bool ShowFrameBorder = false;  // not implemented yet
+  bool ShowFrameBorder = false;  // maybe fully implemented...
   bool WrapLabels = false;       // Beta state
   int ColorPickerMode = 0;       // 0 = SV + Hue, 1 = RGBA sliders
   UI7TextInputMode TextInputMode = UI7TextInputMode_Auto;

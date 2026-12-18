@@ -155,6 +155,10 @@ PD_API void InputText::Draw() {
       io->Theme.Get(active ? UI7Color_FrameBackgroundActive : color));
   if (active) {
     list->DrawRect(p, fs, io->Theme.Get(UI7Color_Selector), 1);
+  } else if (io->ShowFrameBorder) {
+    list->PathRect(p + 0.5f, p + fs - 0.5f, io->FrameRounding);
+    list->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                     LiDrawFlags_Close | LiDrawFlags_AA);
   }
   const float pad = io->FramePadding.x * 0.5f;
   list->PushClipRect(fvec4(p.x + pad, p.y, width - pad * 2, size.y));

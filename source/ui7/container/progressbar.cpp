@@ -39,6 +39,9 @@ PD_API void ProgressBar::Draw() {
                            io->Theme.Get(UI7Color_Progressbar));
     }
   }
+  if (io->ShowFrameBorder) {
+    list->DrawRect(pos, size, io->Theme.Get(UI7Color_Border), 1);
+  }
   if (!pLabel.empty()) {
     list->SetFont(GetFont());
     list->DrawTextEx(pos, pLabel.c_str(), io->Theme.Get(UI7Color_Text),
