@@ -11,8 +11,6 @@
 
 ### OpenGL2 (Legacy)
 
-> [!NOTE]
-> As SPIRV to GLSL 120 translation doesn't work, your'e forced to write separate shaders for this backend
 
 ### OpenGL3+ (Modern OpenGL)
 

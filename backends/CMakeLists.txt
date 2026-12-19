@@ -98,8 +98,8 @@ target_link_libraries(pd-system PUBLIC palladium::palladium)
 target_link_libraries(pd-system PUBLIC
     $<$<BOOL:${PD_ENABLE_DIRECTX9}>:d3d9 d3dcompiler> # DirectX9
     $<$<BOOL:${PD_ENABLE_CITRO3D}>:pica::pica citro3d ctru> # 3ds
-    # OpenGL3 + Metal (spirv-helper brings spirv-cross-msl)
-    $<$<OR:$<BOOL:${PD_ENABLE_OPENGL3}>,$<BOOL:${PD_ENABLE_METAL}>>:spirv-helper>
+    # OpenGL2 + OpenGL3 + Metal (spirv-helper brings spirv-cross-msl)
+    $<$<OR:$<BOOL:${PD_ENABLE_OPENGL2}>,$<BOOL:${PD_ENABLE_OPENGL3}>,$<BOOL:${PD_ENABLE_METAL}>>:spirv-helper>
     # Include Glad if we have any OpenGL Usage
     $<$<OR:$<BOOL:${PD_ENABLE_OPENGL2}>,$<BOOL:${PD_ENABLE_OPENGL3}>>:glad>
     $<$<BOOL:${PD_ENABLE_HID_NX}>:nx> # Hid NX requirement
