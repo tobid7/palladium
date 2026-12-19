@@ -29,25 +29,38 @@ PD_API void Label::Draw() {
   // Assert(io.get() && list.get(), "Did you run Container::Init correctly?");
   // io->Ren->OnScreen(screen);
   list->SetFont(GetFont());
-  list->DrawTextEx(FinalPos(), label.c_str(), io->Theme.Get(UI7Color_Text),
+  list->DrawTextEx(FinalPos(), (pUseWrap ? wrapped : label).c_str(),
+                   io->Theme.Get(UI7Color_Text),
                    LiTextFlags_NoOOS,
                    PD::fvec2(0, io->CurrentViewPort.pSize.w));
 }
 
 PD_API void Label::Update() {
   /**
-   * Todo: This is a hacky workaround
-   * Needs proper optimisation
-   * Needs a max size (to support sligning dynaically by the window size)
+   * The wrapped text is cached and only rebuilt if the text, the available
+   * width or the font scale changed. The original text stays untouched so
+   * the label can also wrap wider again (and wrapping can be disabled).
+   * Todo: Needs a max size (to support aligning dynamically by window size)
    */
-  if (io->WrapLabels) {
-    this->label = io->Font->pWrapText(
-        this->label, io->FontScale,
-        PD::fvec2(io->CurrentViewPort.pSize.z - FinalPos().x * 4,
-                  io->CurrentViewPort.pSize.w),
-        this->tdim);
-    SetSize(tdim);
+  if (!io->WrapLabels) {
+    if (pUseWrap) {
+      pUseWrap = false;
+      pDirty = true;
+      pMeasure(*io);
+    }
+    return;
   }
+  const float maxw = io->CurrentViewPort.pSize.z - FinalPos().x * 4;
+  if (pUseWrap && !pDirty && maxw == pWrapW && io->FontScale == pWrapScale) {
+    return;
+  }
+  wrapped = io->Font->pWrapText(
+      label, io->FontScale, PD::fvec2(maxw, io->CurrentViewPort.pSize.w), tdim);
+  SetSize(tdim);
+  pUseWrap = true;
+  pDirty = false;
+  pWrapW = maxw;
+  pWrapScale = io->FontScale;
 }
 }  // namespace UI7
 }  // namespace PD

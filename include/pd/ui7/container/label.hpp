@@ -44,6 +44,7 @@ class PD_API Label : public Container {
   /** Set label into pool entry instead of reconstructing every single label */
   void Set(std::string_view text, IO& io) {
     label.assign(text);
+    pDirty = true;
     pMeasure(io);
   }
   /** format into the label instead of tmp allocating */
@@ -51,6 +52,7 @@ class PD_API Label : public Container {
   void SetFmt(IO& io, std::format_string<Args...> s, Args&&... args) {
     label.clear();
     std::format_to(std::back_inserter(label), s, std::forward<Args>(args)...);
+    pDirty = true;
     pMeasure(io);
   }
 
@@ -69,6 +71,9 @@ class PD_API Label : public Container {
     tdim = 0;
     color = UI7Color_Text;
     label.clear();
+    wrapped.clear();
+    pUseWrap = false;
+    pDirty = true;
   }
 
  private:
@@ -79,7 +84,12 @@ class PD_API Label : public Container {
 
   fvec2 tdim;                      ///< Text Size
   UI7Color color = UI7Color_Text;  ///< Color
-  std::string label;               ///< Text to Render
+  std::string label;               ///< Text to Render (original, unwrapped)
+  std::string wrapped;             ///< Wrapped copy (only if IO::WrapLabels)
+  bool pUseWrap = false;           ///< Draw 'wrapped' instead of 'label'
+  bool pDirty = true;              ///< Text changed since last wrap
+  float pWrapW = -1.f;             ///< Max width of the cached wrap
+  float pWrapScale = -1.f;         ///< Font scale of the cached wrap
 };
 }  // namespace UI7
 }  // namespace PD
