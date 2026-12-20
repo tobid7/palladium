@@ -29,18 +29,23 @@ namespace UI7 {
 PD_API void ProgressBar::Draw() {
   const fvec2 pos = FinalPos();
   const fvec2 size = GetSize();
-  list->DrawRectFilled(pos, size, io->Theme.Get(UI7Color_FrameBackground));
-  list->DrawRectFilled(pos + 2.f, size - 4.f,
-                       io->Theme.Get(UI7Color_FrameBackgroundHovered));
+  list->PathRect(pos, pos + size, io->FrameRounding);
+  list->PathFill(io->Theme.Get(UI7Color_FrameBackground));
+  list->PathRect(pos + 2.f, pos + size - 2.f, io->FrameRounding);
+  list->PathFill(io->Theme.Get(UI7Color_FrameBackgroundHovered));
   if (pValue == pValue) {
     const float v = std::clamp(pValue, 0.f, 1.f);
     if (v > 0.f) {
-      list->DrawRectFilled(pos + 2.f, fvec2((size.x - 4.f) * v, size.y - 4.f),
-                           io->Theme.Get(UI7Color_Progressbar));
+      list->PathRect(pos + 2.f,
+                     pos + fvec2(2.f + (size.x - 4.f) * v, size.y - 2.f),
+                     io->FrameRounding);
+      list->PathFill(io->Theme.Get(UI7Color_Progressbar));
     }
   }
   if (io->ShowFrameBorder) {
-    list->DrawRect(pos, size, io->Theme.Get(UI7Color_Border), 1);
+    list->PathRect(pos + 0.5f, pos + size - 0.5f, io->FrameRounding);
+    list->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                     LiDrawFlags_Close | LiDrawFlags_AA);
   }
   if (!pLabel.empty()) {
     list->SetFont(GetFont());
