@@ -575,6 +575,7 @@ PD_API void UI7::Context::StyleEditor(bool* show) {
                 std::numeric_limits<float>::max(), 0.01f, 2);
     m->Checkbox("Menu Border", pIO.ShowMenuBorder);
     m->Checkbox("Frame Border", pIO.ShowFrameBorder);
+    m->Checkbox("Wrap Labels", pIO.WrapLabels);
     m->SeparatorText("Text Input");
     const char* modes[] = {"Auto", "OnScreen", "System"};
     m->Label("Mode: {}", modes[pIO.TextInputMode]);
