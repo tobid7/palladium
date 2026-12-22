@@ -563,7 +563,7 @@ PD_API void Context::MetricsMenu(bool* show) {
 PD_API void UI7::Context::StyleEditor(bool* show) {
   if (auto m = BeginMenu("UI7 Style Editor", UI7MenuFlags_VtScrolling, show)) {
     m->Label("Palladium - UI7 " + GetVersion() + " Style Editor");
-    m->Separator();
+    m->SeparatorText("Layout");
     m->DragData("MenuPadding", (float*)&pIO.MenuPadding, 2, 0.f, 100.f);
     m->DragData("FramePadding", (float*)&pIO.FramePadding, 2, 0.f, 100.f);
     m->DragData("ItemSpace", (float*)&pIO.ItemSpace, 2, 0.f, 100.f);
@@ -573,6 +573,8 @@ PD_API void UI7::Context::StyleEditor(bool* show) {
     m->DragData("ResizeGripSize", &pIO.ResizeGripSize, 1, 5.f, 60.f);
     m->DragData("OverScroll Modifier", &pIO.OverScrollMod, 1, 0.01f,
                 std::numeric_limits<float>::max(), 0.01f, 2);
+    m->Checkbox("Floating Scrollbar", pIO.FloatingScrollbar);
+    m->DragData("Scroll Decay", &pIO.ScrollDecay, 1, 0.f, 0.999f, 0.005f, 3);
     m->Checkbox("Menu Border", pIO.ShowMenuBorder);
     m->Checkbox("Frame Border", pIO.ShowFrameBorder);
     m->Checkbox("Wrap Labels", pIO.WrapLabels);
