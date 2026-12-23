@@ -292,7 +292,8 @@ int main(int argc, char** argv) {
     pList.PathAdd(PD::fvec2(1000, 360));
 
     pList.PathStroke("#ff00ff", 10, LiDrawFlags_AA);*/
-    pList.SetFontscale(std::sin((double)PD::Os::GetTime() * 0.001) * 1.85 + 2.15);
+    pList.SetFontscale(std::sin((double)PD::Os::GetTime() * 0.001) * 1.85 +
+                       2.15);
     pList.DrawText(PD::fvec2(5, 130), "Some text...", "#fff00fff");
 #ifdef __3DS__
     pList.SetFontscale(0.4);
@@ -317,6 +318,8 @@ int main(int argc, char** argv) {
                               UI7MenuFlags_Maximize | UI7MenuFlags_Minimize,
                           &pTestWin)) {
       m->Label("Hello World!");
+      float prog = std::sin((double)PD::Os::GetTime() * 0.001) * 0.5 + 0.5;
+      m->ProgressBar(prog, std::format("{:.0f}%", prog * 100.0));
       static std::string pName, pPass, pNum;
       if (m->InputText("Name", pName, "Enter a name...")) {
         PD::Log("Name changed: {}", pName);
