@@ -13,7 +13,7 @@ endif()
 set(PD_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 include(cmake/palladium.cmake)
 
-option(PD_BUILD_TESTS "Sets if TestApp and TestBench get build" OFF)
+option(PD_BUILD_TESTS "Sets if TestApp and TestBench get build" ${PROJECT_IS_TOP_LEVEL})
 option(PD_BUILD_SHARED "Build Shared Library" OFF)
 option(PD_BUILD_TOOLS "Build Palladium Tools" OFF)
 option(PD_BUILD_BACKENDS "Build pd-system Library for graphics/input backends" ON)
@@ -188,7 +188,7 @@ add_custom_target(pd-clang-format
 
 if(PD_BUILD_BACKENDS)
 add_subdirectory(backends)
-if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+if(PD_BUILD_TESTS)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
 endif()
 endif()
