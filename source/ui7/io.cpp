@@ -47,6 +47,7 @@ PD_API void UI7::IO::Update() {
   FrameTime = PD::Os::GetTime();
   DeltaStats.Add(Delta * 1000);
   Time.Update();
+  InputHandler.DoubleClickTime = DoubleClickTime;
   InputHandler.Update();
   Framerate = 1000.f / Delta;
   DrawlistRegestry.clear();
