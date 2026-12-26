@@ -68,6 +68,13 @@ class PD_API Layout {
    */
   bool Button(const std::string& label);
   /**
+   * Render a clickable row using the full available width
+   * @param label Text of the row
+   * @param selected Draw the row as selected
+   * @return true if the row was pressed
+   */
+  bool Selectable(const std::string& label, bool selected = false);
+  /**
    * Render a Checkbox
    * @param label Label of the Checkbox
    * @param v A value to update

@@ -45,6 +45,9 @@ class PD_API Menu {
     pLayout.Label(s, std::forward<Args>(args)...);
   }
   bool Button(const std::string& label) { return pLayout.Button(label); }
+  bool Selectable(const std::string& label, bool selected = false) {
+    return pLayout.Selectable(label, selected);
+  }
   void Checkbox(const std::string& label, bool& v) {
     pLayout.Checkbox(label, v);
   }

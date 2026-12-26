@@ -405,6 +405,21 @@ PD_API bool Layout::Button(const std::string& label) {
   return ret;
 }
 
+PD_API bool Layout::Selectable(const std::string& label, bool selected) {
+  u32 id = Strings::FastHashCat("sel", label, ObjectCount());
+  auto r = static_cast<UI7::Selectable*>(FindObject(id));
+  if (!r) {
+    r = new UI7::Selectable(label, IO);
+    r->SetID(id);
+  }
+  const float min_width = r->MinWidth(IO);
+  const float min_x = Cursor.x + min_width + IO.ItemSpace.x;
+  r->Set(selected, std::max(min_width, WorkRect.z - Cursor.x));
+  AddObjectEx(r, UI7LytAdd_FillWidth);
+  MaxPosition.x = std::max(MaxPosition.x, min_x);
+  return !r->Skippable() && r->IsPressed();
+}
+
 PD_API void Layout::Checkbox(const std::string& label, bool& v) {
   u32 id = Strings::FastHashCat("cbx", label, ObjectCount());
   Container* r = FindObject(id);
