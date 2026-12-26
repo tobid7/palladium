@@ -27,16 +27,14 @@ namespace PD::Strings {
 PD_API bool StringEndsWith(const std::string& str,
                            const std::vector<std::string>& exts) {
   // Changed order to not do an substr on empty string
-  if (str.empty()) {
-    return false;
-  } else if (str.substr(0, 2) == "._") {
+  if (str.empty() || str.ends_with("._")) {
     return false;
   }
   // Use a more modern way here now
   // to avoid strcasecmp
   if (exts.size() != 0) {
     for (const auto& ext : exts) {
-      if (str.substr(str.length() - ext.length()) == ext) {
+      if (str.ends_with(ext)) {
         return true;
       }
     }
@@ -107,7 +105,7 @@ PD_API const std::string FormatNanos(unsigned long long nanos) {
 }
 
 PD_API const std::string FormatMillis(unsigned long long millis) {
-  // Original Code can be found in some of my mv plugins
+  // Original Code can be found in some of my mc plugins
   if (millis < 1000) {
     return std::format("{}ms", millis);
   } else if (millis < 60000) {
