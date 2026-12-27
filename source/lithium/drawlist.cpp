@@ -168,31 +168,26 @@ PD_API void Drawlist::PathRectEx(const fvec2& tl, const fvec2& br,
     if (flags & LiPathRectFlags_KeepTopLeft) {
       PathAdd(tl);
     } else {
-      PathAdd(vec2(tl.x + r, tl.y));
-      PathFastArcToN(vec2(br.x - r, tl.y + r), r, -M_PI / 2.0f, 0.0f, segments);
+      PathFastArcToN(vec2(tl.x + r, tl.y + r), r, M_PI, 3.0f * M_PI / 2.0f,
+                     segments);
     }
-
     /** Top Right */
     if (flags & LiPathRectFlags_KeepTopRight) {
       PathAdd(vec2(br.x, tl.y));
     } else {
-      PathAdd(vec2(br.x, br.y - r));
-      PathFastArcToN(vec2(br.x - r, br.y - r), r, 0.0f, M_PI / 2.0f, segments);
+      PathFastArcToN(vec2(br.x - r, tl.y + r), r, -M_PI / 2.0f, 0.0f, segments);
     }
     /** Bottom Right */
     if (flags & LiPathRectFlags_KeepBotRight) {
       PathAdd(br);
     } else {
-      PathAdd(vec2(tl.x + r, br.y));
-      PathFastArcToN(vec2(tl.x + r, br.y - r), r, M_PI / 2.0f, M_PI, segments);
+      PathFastArcToN(vec2(br.x - r, br.y - r), r, 0.0f, M_PI / 2.0f, segments);
     }
     /** Bottom Left */
     if (flags & LiPathRectFlags_KeepBotLeft) {
       PathAdd(vec2(tl.x, br.y));
     } else {
-      PathAdd(vec2(tl.x, tl.y + r));
-      PathFastArcToN(vec2(tl.x + r, tl.y + r), r, M_PI, 3.0f * M_PI / 2.0f,
-                     segments);
+      PathFastArcToN(vec2(tl.x + r, br.y - r), r, M_PI / 2.0f, M_PI, segments);
     }
   }
 }
