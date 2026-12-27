@@ -116,35 +116,7 @@ PD_API void Drawlist::PathFastArcToN(const fvec2& c, float r, float amin,
 
 PD_API void Drawlist::PathRect(const fvec2& tl, const fvec2& br,
                                float rounding) {
-  if (rounding == 0.f) {
-    PathAdd(tl);
-    PathAdd(vec2(br.x, tl.y));
-    PathAdd(br);
-    PathAdd(vec2(tl.x, br.y));
-  } else {
-    float r = std::min({rounding, (br.x - tl.x) * 0.5f, (br.y - tl.y) * 0.5f});
-    /** Calculate Optimal segment count automatically */
-    float corner = M_PI * 0.5f;
-    int segments = std::max(3, int(std::ceil(corner / (6.0f * M_PI / 180.0f))));
-
-    /**
-     * To Correctly render filled shapes with Paths API
-     * The Commands need to be setup clockwise
-     */
-    /** Top Left */
-    PathAdd(vec2(tl.x + r, tl.y));
-    PathFastArcToN(vec2(br.x - r, tl.y + r), r, -M_PI / 2.0f, 0.0f, segments);
-    /** Top Right */
-    PathAdd(vec2(br.x, br.y - r));
-    PathFastArcToN(vec2(br.x - r, br.y - r), r, 0.0f, M_PI / 2.0f, segments);
-    /** Bottom Right */
-    PathAdd(vec2(tl.x + r, br.y));
-    PathFastArcToN(vec2(tl.x + r, br.y - r), r, M_PI / 2.0f, M_PI, segments);
-    /** Bottom Left */
-    PathAdd(vec2(tl.x, tl.y + r));
-    PathFastArcToN(vec2(tl.x + r, tl.y + r), r, M_PI, 3.0f * M_PI / 2.0f,
-                   segments);
-  }
+  PathRectEx(tl, br, rounding);
 }
 
 PD_API void Drawlist::PathRectEx(const fvec2& tl, const fvec2& br,
