@@ -58,8 +58,8 @@ class PD_API Combo : public Container {
   }
 
  private:
-  fvec2 tdim1;  ///< Label size at FontScale 1
-  fvec2 tdim;   ///< Label size
+  fvec2 tdim1;        ///< Label size at FontScale 1
+  fvec2 tdim;         ///< Label size
   float width = 0.f;  ///< Frame width
   UI7Color color = UI7Color_FrameBackground;
   std::string label;

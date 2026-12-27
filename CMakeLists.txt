@@ -79,6 +79,7 @@ set(PD_SOURCES
     source/ui7/container/progressbar.cpp
     source/ui7/container/selectable.cpp
     source/ui7/container/slider.cpp
+    source/ui7/container/tabbar.cpp
 
     # Ultra
     source/ultra/canvas.cpp

@@ -35,3 +35,4 @@ SOFTWARE.
 #include <pd/ui7/container/progressbar.hpp>
 #include <pd/ui7/container/selectable.hpp>
 #include <pd/ui7/container/slider.hpp>
+#include <pd/ui7/container/tabbar.hpp>

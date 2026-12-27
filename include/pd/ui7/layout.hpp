@@ -28,6 +28,7 @@ SOFTWARE.
 #include <pd/ui7/container/container.hpp>
 #include <pd/ui7/container/dragdata.hpp>
 #include <pd/ui7/container/slider.hpp>
+#include <pd/ui7/container/tabbar.hpp>
 #include <pd/ui7/flags.hpp>
 #include <pd/ui7/input_api.hpp>
 #include <pd/ui7/theme.hpp>
@@ -92,8 +93,7 @@ class PD_API Layout {
    * @param label Optional text centered on the bar
    * @param width Width of the bar
    */
-  void ProgressBar(float value, std::string_view label = {},
-                   float width = 0.f);
+  void ProgressBar(float value, std::string_view label = {}, float width = 0.f);
   /**
    * Render a Drag Object witth any supported type:
    * [`int`, `float`, `double`, `u8`, `u16`, `u32`]
@@ -140,6 +140,19 @@ class PD_API Layout {
    */
   bool InputText(const std::string& label, std::string& text,
                  const std::string& hint = "", UI7InputTextFlags flags = 0);
+
+  /**
+   * Start a row of tabs, requires EndTabBar
+   * @param id ID to remember the selected tab
+   */
+  void BeginTabBar(const UI7::ID& id);
+  /**
+   * Add a tab to the current tab bar
+   * @param label Name of the tab
+   * @return true if the content of the tab should be shown
+   */
+  bool Tab(const std::string& label);
+  void EndTabBar();
 
   /** SECTION OTHERSTUFF */
 
@@ -264,6 +277,14 @@ class PD_API Layout {
   std::vector<Container*> Objects;
   std::vector<Container*> FrontObjects;
   std::vector<Container*> IDObjects;
+
+  // Tabs
+  struct TabBarEntry {
+    UI7::TabBar* bar;
+    float x;  ///< Start without scrolling
+  };
+  std::vector<TabBarEntry> pTabBars;           // Open tab bars (nested)
+  std::unordered_map<u32, u32> pSelectedTabs;  // Tab bar -> tab
 };
 }  // namespace UI7
 }  // namespace PD

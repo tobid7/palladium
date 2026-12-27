@@ -121,12 +121,12 @@ std::string TypeName() {
 #ifdef PD_DEBUG
 #define PDLOG(fmt, ...) \
   PD::Log("[{}:{}]: " fmt, __FILE__, __LINE__, ##__VA_ARGS__)
-#define PDWARN(fmt, ...)                                    \
-  PD::Log(PD::LogLevel::Warning, "[{}:{}]: " fmt, __FILE__, \
-          __LINE__, ##__VA_ARGS__)
-#define PDERR(fmt, ...)                                   \
-  PD::Log(PD::LogLevel::Error, "[{}:{}]: " fmt, __FILE__, \
-          __LINE__, ##__VA_ARGS__)
+#define PDWARN(fmt, ...)                                              \
+  PD::Log(PD::LogLevel::Warning, "[{}:{}]: " fmt, __FILE__, __LINE__, \
+          ##__VA_ARGS__)
+#define PDERR(fmt, ...)                                             \
+  PD::Log(PD::LogLevel::Error, "[{}:{}]: " fmt, __FILE__, __LINE__, \
+          ##__VA_ARGS__)
 #else
 #define PDLOG(fmt, ...)
 #define PDWARN(fmt, ...)

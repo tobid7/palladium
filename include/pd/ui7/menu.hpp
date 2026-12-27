@@ -75,6 +75,9 @@ class PD_API Menu {
                  const std::string& hint = "", UI7InputTextFlags flags = 0) {
     return pLayout.InputText(label, text, hint, flags);
   }
+  void BeginTabBar(const ID& id) { pLayout.BeginTabBar(id); }
+  bool Tab(const std::string& label) { return pLayout.Tab(label); }
+  void EndTabBar() { pLayout.EndTabBar(); }
   /**
    * Render a Dropdown with custom content
    * @param label Title

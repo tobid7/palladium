@@ -565,66 +565,76 @@ PD_API void Context::MetricsMenu(bool* show) {
 PD_API void UI7::Context::StyleEditor(bool* show) {
   if (auto m = BeginMenu("UI7 Style Editor", UI7MenuFlags_VtScrolling, show)) {
     m->Label("Palladium - UI7 " + GetVersion() + " Style Editor");
-    m->SeparatorText("Layout");
-    m->DragData("MenuPadding", (float*)&pIO.MenuPadding, 2, 0.f, 100.f);
-    m->DragData("FramePadding", (float*)&pIO.FramePadding, 2, 0.f, 100.f);
-    m->DragData("ItemSpace", (float*)&pIO.ItemSpace, 2, 0.f, 100.f);
-    m->DragData("MinSliderSize", (float*)&pIO.MinSliderDragSize, 2, 1.f, 100.f);
-    m->DragData("MinItemWidth", &pIO.MinItemWidth, 1, 10.f, 200.f);
-    m->DragData("FrameRounding", &pIO.FrameRounding, 1, 0.f, 20.f);
-    m->DragData("ScrollbarSize", &pIO.ScrollbarSize, 1, 2.f, 40.f);
-    m->DragData("ResizeGripSize", &pIO.ResizeGripSize, 1, 5.f, 60.f);
-    m->DragData("OverScroll Modifier", &pIO.OverScrollMod, 1, 0.01f,
-                std::numeric_limits<float>::max(), 0.01f, 2);
-    m->Checkbox("Floating Scrollbar", pIO.FloatingScrollbar);
-    m->DragData("Scroll Decay", &pIO.ScrollDecay, 1, 0.f, 0.999f, 0.005f, 3);
-    m->Checkbox("Menu Border", pIO.ShowMenuBorder);
-    m->Checkbox("Frame Border", pIO.ShowFrameBorder);
-    m->Checkbox("Wrap Labels", pIO.WrapLabels);
-    m->SeparatorText("Text Input");
-    const char* modes[] = {"Auto", "OnScreen", "System"};
-    m->Label("Mode: {}", modes[pIO.TextInputMode]);
-    for (int i = 0; i < 3; i++) {
-      if (i) m->SameLine();
-      if (m->Button(modes[i])) pIO.TextInputMode = (UI7TextInputMode)i;
+    m->BeginTabBar("tabs");
+    if (m->Tab("Layout")) {
+      m->DragData("MenuPadding", (float*)&pIO.MenuPadding, 2, 0.f, 100.f);
+      m->DragData("FramePadding", (float*)&pIO.FramePadding, 2, 0.f, 100.f);
+      m->DragData("ItemSpace", (float*)&pIO.ItemSpace, 2, 0.f, 100.f);
+      m->DragData("MinSliderSize", (float*)&pIO.MinSliderDragSize, 2, 1.f,
+                  100.f);
+      m->DragData("MinItemWidth", &pIO.MinItemWidth, 1, 10.f, 200.f);
+      m->DragData("FrameRounding", &pIO.FrameRounding, 1, 0.f, 20.f);
+      m->DragData("TabRounding", &pIO.TabRounding, 1, 0.f, 20.f);
+      m->DragData("ScrollbarSize", &pIO.ScrollbarSize, 1, 2.f, 40.f);
+      m->DragData("ResizeGripSize", &pIO.ResizeGripSize, 1, 5.f, 60.f);
+      m->DragData("OverScroll Modifier", &pIO.OverScrollMod, 1, 0.01f,
+                  std::numeric_limits<float>::max(), 0.01f, 2);
+      m->Checkbox("Floating Scrollbar", pIO.FloatingScrollbar);
+      m->DragData("Scroll Decay", &pIO.ScrollDecay, 1, 0.f, 0.999f, 0.005f, 3);
+      m->Checkbox("Menu Border", pIO.ShowMenuBorder);
+      m->Checkbox("Frame Border", pIO.ShowFrameBorder);
+      m->Checkbox("Wrap Labels", pIO.WrapLabels);
     }
-    if (!(Hid::GetFlags() & PDHidBackendFlags_HasSystemKeyboard)) {
-      m->Label("(System not supported -> OnScreen)");
+    if (m->Tab("Input")) {
+      const char* modes[] = {"Auto", "OnScreen", "System"};
+      m->Label("Mode: {}", modes[pIO.TextInputMode]);
+      for (int i = 0; i < 3; i++) {
+        if (i) m->SameLine();
+        if (m->Button(modes[i])) pIO.TextInputMode = (UI7TextInputMode)i;
+      }
+      if (!(Hid::GetFlags() & PDHidBackendFlags_HasSystemKeyboard)) {
+        m->Label("(System not supported -> OnScreen)");
+      }
+      m->DragData("Keyboard Scale (0 = auto)", &pIO.KeyboardScale, 1, 0.f, 10.f,
+                  0.05f, 2);
     }
-    m->DragData("Keyboard Scale (0 = auto)", &pIO.KeyboardScale, 1, 0.f, 10.f,
-                0.05f, 2);
-    m->SeparatorText("Theme");
-    if (m->Button("Dark")) {
-      UI7::Theme::Default(pIO.Theme);
-    }
-    m->SameLine();
-    if (m->Button("Flashbang")) {
-      UI7::Theme::Flashbang(pIO.Theme);
-    }
-    /// Small trick to print without prefix
+    if (m->Tab("Theme")) {
+      if (m->Button("Dark")) {
+        UI7::Theme::Default(pIO.Theme);
+      }
+      m->SameLine();
+      if (m->Button("Flashbang")) {
+        UI7::Theme::Flashbang(pIO.Theme);
+      }
+      /// Small trick to print without prefix
 #define ts(x) m->ColorEdit(std::string(#x).substr(9), pIO.Theme.GetRef(x));
 #define ts2(x)                                                                \
   m->DragData(std::string(#x).substr(9), (u8*)&pIO.Theme.GetRef(x), 4, (u8)0, \
               (u8)255);
-    ts(UI7Color_Background);
-    ts(UI7Color_Border);
-    ts(UI7Color_Button);
-    ts(UI7Color_ButtonDead);
-    ts(UI7Color_ButtonActive);
-    ts(UI7Color_ButtonHovered);
-    ts(UI7Color_Text);
-    ts(UI7Color_TextDead);
-    ts(UI7Color_Header);
-    ts(UI7Color_HeaderDead);
-    ts(UI7Color_Selector);
-    ts(UI7Color_Checkmark);
-    ts(UI7Color_FrameBackground);
-    ts(UI7Color_FrameBackgroundHovered);
-    ts(UI7Color_FrameBackgroundActive);
-    ts(UI7Color_PopupBackground);
-    ts(UI7Color_Progressbar);
-    ts(UI7Color_ListEven);
-    ts(UI7Color_ListOdd);
+      ts(UI7Color_Background);
+      ts(UI7Color_Border);
+      ts(UI7Color_Button);
+      ts(UI7Color_ButtonDead);
+      ts(UI7Color_ButtonActive);
+      ts(UI7Color_ButtonHovered);
+      ts(UI7Color_Text);
+      ts(UI7Color_TextDead);
+      ts(UI7Color_Header);
+      ts(UI7Color_HeaderDead);
+      ts(UI7Color_Selector);
+      ts(UI7Color_Checkmark);
+      ts(UI7Color_FrameBackground);
+      ts(UI7Color_FrameBackgroundHovered);
+      ts(UI7Color_FrameBackgroundActive);
+      ts(UI7Color_PopupBackground);
+      ts(UI7Color_Tab);
+      ts(UI7Color_TabHovered);
+      ts(UI7Color_TabSelected);
+      ts(UI7Color_Progressbar);
+      ts(UI7Color_ListEven);
+      ts(UI7Color_ListOdd);
+    }
+    m->EndTabBar();
     this->EndMenu();
   }
 }

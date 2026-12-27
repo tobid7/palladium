@@ -42,6 +42,9 @@ PD_API void Theme::Default(Theme& theme) {
   theme.Set(UI7Color_FrameBackgroundHovered, Color("#777777FF"));
   theme.Set(UI7Color_FrameBackgroundActive, Color("#888888FF"));
   theme.Set(UI7Color_PopupBackground, Color("#1A1A1AF0"));
+  theme.Set(UI7Color_Tab, Color("#404040FF"));
+  theme.Set(UI7Color_TabHovered, Color("#5e5e5eFF"));
+  theme.Set(UI7Color_TabSelected, Color("#808080FF"));
   theme.Set(UI7Color_Progressbar, Color("#00FF00FF"));
   theme.Set(UI7Color_ListEven, Color("#CCCCCCFF"));
   theme.Set(UI7Color_ListOdd, Color("#BBBBBBFF"));
@@ -64,6 +67,9 @@ PD_API void Theme::Flashbang(Theme& theme) {
   theme.Set(UI7Color_FrameBackgroundHovered, Color("#909090FF"));
   theme.Set(UI7Color_FrameBackgroundActive, Color("#7a7a7aFF"));
   theme.Set(UI7Color_PopupBackground, Color("#f4f4f4FF"));
+  theme.Set(UI7Color_Tab, Color("#d0d0d0FF"));
+  theme.Set(UI7Color_TabHovered, Color("#b8b8b8FF"));
+  theme.Set(UI7Color_TabSelected, Color("#909090FF"));
   theme.Set(UI7Color_Progressbar, Color("#00FF00FF"));
   theme.Set(UI7Color_ListEven, Color("#CCCCCCFF"));
   theme.Set(UI7Color_ListOdd, Color("#BBBBBBFF"));

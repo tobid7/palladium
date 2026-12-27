@@ -359,6 +359,7 @@ PD_API void Layout::Discard() {
   }
   Objects.clear();
   FrontObjects.clear();
+  pTabBars.clear();
   MaxPosition = 0.f;
   CursorInit();
 }
@@ -402,6 +403,7 @@ PD_API void Layout::Update() {
 
   Objects.clear();
   FrontObjects.clear();
+  pTabBars.clear();
   WorkRect = fvec4(fvec2(WorkRect.x, WorkRect.y), Size - IO.MenuPadding);
   CursorInit();
   HandleScrolling();
@@ -493,6 +495,33 @@ PD_API bool Layout::InputText(const std::string& label, std::string& text,
   it->SetFrameWidth(FrameWidth(it->LabelWidth(IO)));
   AddObject(r);
   return it->ConsumeChanged();
+}
+
+PD_API void Layout::BeginTabBar(const UI7::ID& id) {
+  u32 bid = Strings::FastHashCat("tbb", ID.GetName(), id.RawID());
+  auto r = static_cast<UI7::TabBar*>(FindObject(bid));
+  if (!r) {
+    r = new UI7::TabBar();
+    r->SetID(bid);
+  }
+  const float x = Cursor.x;
+  r->Begin(&pSelectedTabs[bid], std::max(0.f, WorkRect.z - x));
+  AddObjectEx(r, UI7LytAdd_FillWidth);
+  pTabBars.push_back({r, x});
+}
+
+PD_API bool Layout::Tab(const std::string& label) {
+  return !pTabBars.empty() && pTabBars.back().bar->Add(label);
+}
+
+PD_API void Layout::EndTabBar() {
+  if (pTabBars.empty()) return;
+  const TabBarEntry e = pTabBars.back();
+  pTabBars.pop_back();
+  // The menu takes its size from the tabs
+  const bool grow = pAutoSize || Size.x == 0.f;
+  MaxPosition.x = std::max(MaxPosition.x, e.x + e.bar->TabsWidth(!grow));
+  if (!grow) e.bar->Fit();
 }
 
 }  // namespace UI7

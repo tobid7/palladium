@@ -53,6 +53,9 @@ enum UI7Color_ {
   UI7Color_ListOdd,                 ///< UI7 List (Odd Entry) Background Color
   UI7Color_FrameBackgroundActive,   ///< UI7 Pressed Frame Background
   UI7Color_PopupBackground,         ///< UI7 Popup Background
+  UI7Color_Tab,                     ///< UI7 Tab
+  UI7Color_TabHovered,              ///< UI7 Hovered/Pressed Tab
+  UI7Color_TabSelected,             ///< UI7 Selected Tab (and line below)
 };
 
 namespace PD {

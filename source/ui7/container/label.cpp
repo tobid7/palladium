@@ -30,8 +30,7 @@ PD_API void Label::Draw() {
   // io->Ren->OnScreen(screen);
   list->SetFont(GetFont());
   list->DrawTextEx(FinalPos(), (pUseWrap ? wrapped : label).c_str(),
-                   io->Theme.Get(UI7Color_Text),
-                   LiTextFlags_NoOOS,
+                   io->Theme.Get(UI7Color_Text), LiTextFlags_NoOOS,
                    PD::fvec2(0, io->CurrentViewPort.pSize.w));
 }
 

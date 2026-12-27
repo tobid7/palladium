@@ -69,6 +69,7 @@ class PD_API IO {
   fvec2 FramePadding = 5.f;
   float ItemRowHeight = 0.f;
   float FrameRounding = 0.f;
+  float TabRounding = 5.f;
   fvec2 ItemSpace = fvec2(5.f, 2.f);
   fvec2 MinSliderDragSize = 10.f;  // Min height (Vt) and Min Width (Hz)
   float MinItemWidth = 50.f;       // Min frame width (Combo, InputText, Slider)
@@ -83,7 +84,7 @@ class PD_API IO {
   UI7::Keyboard Keyboard;     // On screen keyboard
   float OverScrollMod = 0.15f;
   float ScrollDecay = 0.95f;
-  float ScrollThreshold = 6.f;  // Drag distance to scroll on top of a row
+  float ScrollThreshold = 6.f;     // Drag distance to scroll on top of a row
   bool FloatingScrollbar = false;  // Scrollbar uses menu padding
   u64 DoubleClickTime = 500;       // Milliseconds
   std::list<std::pair<UI7::ID, Li::Drawlist*>> DrawlistRegestry;
