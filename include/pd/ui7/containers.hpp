@@ -26,6 +26,7 @@ SOFTWARE.
 #include <pd/ui7/container/button.hpp>
 #include <pd/ui7/container/checkbox.hpp>
 #include <pd/ui7/container/coloredit.hpp>
+#include <pd/ui7/container/combo.hpp>
 #include <pd/ui7/container/dragdata.hpp>
 #include <pd/ui7/container/dynobj.hpp>
 #include <pd/ui7/container/image.hpp>

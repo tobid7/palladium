@@ -39,10 +39,14 @@ class PD_API InputText : public Container {
     this->text = text;
     this->hint = hint;
     this->flags = flags;
-    this->width = io.CurrentViewPort.pSize.z * 0.3f;
     this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~InputText() = default;
+
+  void SetFrameWidth(float v) { width = v; }
+  float LabelWidth(const UI7::IO& io) const {
+    return tdim1.x * io.FontScale + io.ItemSpace.x;
+  }
 
   void SetRef(std::string* t) { text = t; }
   bool ConsumeChanged() {
@@ -62,7 +66,7 @@ class PD_API InputText : public Container {
 
   fvec2 tdim1;
   fvec2 tdim;
-  float width;
+  float width = 0.f;
   std::string label;
   std::string hint;
   std::string* text = nullptr;

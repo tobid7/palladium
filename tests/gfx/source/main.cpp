@@ -220,6 +220,11 @@ int main(int argc, char** argv) {
   ui7.UseViewPort("Default");
   bool pMetricsWin = true;
   bool pTestWin = true;
+  std::vector<std::string> pStrs__;
+  int pCurrent = 0;
+  for (int i = 0; i < 128; i++) {
+    pStrs__.push_back(std::to_string(i) + "__text");
+  }
   while (pOs->Mainloop()) {
     PD::TT::End("OSCTX::MainLoop");
     pOs->DrawOnScreen(0);
@@ -317,6 +322,7 @@ int main(int argc, char** argv) {
                           UI7MenuFlags_Scrolling | UI7MenuFlags_CenterTitle |
                               UI7MenuFlags_Maximize | UI7MenuFlags_Minimize,
                           &pTestWin)) {
+      m->Combo("Test, ", pCurrent, pStrs__);
       m->Label("Hello World!");
       float prog = std::sin((double)PD::Os::GetTime() * 0.001) * 0.5 + 0.5;
       m->ProgressBar(prog, std::format("{:.0f}%", prog * 100.0));

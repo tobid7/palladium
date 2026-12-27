@@ -55,10 +55,14 @@ class PD_API Slider : public Container {
     this->min = min;
     this->max = max;
     this->precision = precision;
-    this->width = io.CurrentViewPort.pSize.z * 0.3f;
     this->tdim1 = io.Font->GetTextBounds(label.c_str(), 1.f);
   }
   ~Slider() = default;
+
+  void SetFrameWidth(float v) { width = v; }
+  float LabelWidth(const UI7::IO& io) const {
+    return tdim1.x * io.FontScale + io.ItemSpace.x * 2;
+  }
 
   /**
    * Override for the Input Handler
@@ -77,7 +81,7 @@ class PD_API Slider : public Container {
  private:
   fvec2 tdim1;        ///< Label size at FontScale 1 (scales linear)
   fvec2 tdim;         ///< Text size
-  float width;        ///< Size
+  float width = 0.f;  ///< Size
   std::string label;  ///< Label of the Button
   T* data;
   T min;

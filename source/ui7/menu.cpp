@@ -34,6 +34,31 @@ Menu::Menu(const ID& id, IO& io) : pLayout(id, io), pIO(io), pID(id) {
   pLayout.CursorInit();
 }
 
+PD_API Menu* Menu::BeginCombo(const std::string& label,
+                              std::string_view preview) {
+  u32 id =
+      Strings::FastHashCat("cmb", pID.GetName(), label, pLayout.ObjectCount());
+  auto r = static_cast<UI7::Combo*>(pLayout.FindObject(id));
+  if (!r) {
+    r = new UI7::Combo(label, pIO);
+    r->SetID(id);
+  }
+  UI7::ID pid("##cmp" + std::to_string(id));
+  if (r->OpenRequest() && pCtx && !pCtx->pPopupClickClosed(pid)) {
+    pCtx->OpenPopup(pid,
+                    r->GetPos() + fvec2(0, r->GetSize().y + pIO.ItemSpace.y));
+  }
+  r->SetPreview(preview);
+  r->SetFrameWidth(pLayout.FrameWidth(r->LabelWidth(pIO)));
+  pLayout.AddObject(r);
+  Menu* p = BeginPopup(pid);
+  if (p) {
+    p->Flags |= UI7MenuFlags_VtScrolling;
+    p->pLayout.MaxPosition.x = r->FrameWidth() - pIO.MenuPadding.x * 2;
+  }
+  return p;
+}
+
 PD_API void Menu::ColorEdit(const std::string& label, u32& clr) {
   u32 id = Strings::FastHashCat("cle", label, (uintptr_t)&clr);
   auto r = static_cast<UI7::ColorEdit*>(pLayout.FindObject(id));
@@ -263,8 +288,9 @@ PD_API void Menu::HandleTitlebarActions() {
   // Collapse
   if (!(Flags & UI7MenuFlags_NoCollapse)) {
     vec2 cpos = pLayout.Pos + pIO.FramePadding;
-    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "clbse")),
-                                    fvec4(cpos, pTitleButtonSize()))) {
+    if (pIO.InputHandler.DragObject(
+            UI7::ID(Strings::FastHashCat(pID.GetName(), "clbse")),
+            fvec4(cpos, pTitleButtonSize()))) {
       if (pIO.InputHandler.DragReleased) {
         pIsOpen = !pIsOpen;
       }
@@ -274,8 +300,9 @@ PD_API void Menu::HandleTitlebarActions() {
   fvec2 bpos;
   // Close Logic
   if (pTitleButtonPos(TitleButton_Close, bpos)) {
-    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "clse")),
-                                    fvec4(pLayout.Pos + bpos, bsize))) {
+    if (pIO.InputHandler.DragObject(
+            UI7::ID(Strings::FastHashCat(pID.GetName(), "clse")),
+            fvec4(pLayout.Pos + bpos, bsize))) {
       if (pIO.InputHandler.DragReleased) {
         *pIsShown = !(*pIsShown);
       }
@@ -283,8 +310,9 @@ PD_API void Menu::HandleTitlebarActions() {
   }
   // Maximize Logic
   if (pTitleButtonPos(TitleButton_Maximize, bpos)) {
-    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "mxbt")),
-                                    fvec4(pLayout.Pos + bpos, bsize))) {
+    if (pIO.InputHandler.DragObject(
+            UI7::ID(Strings::FastHashCat(pID.GetName(), "mxbt")),
+            fvec4(pLayout.Pos + bpos, bsize))) {
       if (pIO.InputHandler.DragReleased) {
         SetMaximized(!pIsMaximized);
       }
@@ -292,8 +320,9 @@ PD_API void Menu::HandleTitlebarActions() {
   }
   // Minimize Logic
   if (pTitleButtonPos(TitleButton_Minimize, bpos)) {
-    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "mnbt")),
-                                    fvec4(pLayout.Pos + bpos, bsize))) {
+    if (pIO.InputHandler.DragObject(
+            UI7::ID(Strings::FastHashCat(pID.GetName(), "mnbt")),
+            fvec4(pLayout.Pos + bpos, bsize))) {
       if (pIO.InputHandler.DragReleased) {
         pIsMinimized = true;
       }
@@ -303,8 +332,9 @@ PD_API void Menu::HandleTitlebarActions() {
   if (pCanResize()) {
     fvec2 grip(pIO.ResizeGripSize);
     vec2 cpos = pLayout.Pos + pLayout.Size - grip;
-    if (pIO.InputHandler.DragObject(UI7::ID(Strings::FastHashCat(pID.GetName(), "rszs")),
-                                    fvec4(cpos, grip))) {
+    if (pIO.InputHandler.DragObject(
+            UI7::ID(Strings::FastHashCat(pID.GetName(), "rszs")),
+            fvec4(cpos, grip))) {
       fvec2 szs = pIO.InputHandler.DragMovedPos() + grip - pLayout.Pos;
       if (szs.x < 30) szs.x = 30;
       if (szs.y < 30) szs.y = 30;
@@ -473,6 +503,9 @@ PD_API void Menu::Update() {
   }
   if (Flags & UI7MenuFlags_Popup) {
     const ivec4& vp = pIO.CurrentViewPort.pSize;
+    if (Flags & UI7MenuFlags_VtScrolling) {
+      pLayout.Size.y = std::min<float>(pLayout.Size.y, vp.w - vp.y);
+    }
     pLayout.Pos.x = std::clamp<float>(
         pLayout.Pos.x, vp.x, std::max<float>(vp.x, vp.z - pLayout.Size.x));
     pLayout.Pos.y = std::clamp<float>(
@@ -489,6 +522,7 @@ PD_API void Menu::Update() {
   if (Flags & UI7MenuFlags_NoScrollbar)
     pLayout.Flags |= UI7LayoutFlags_NoScrollbar;
   pLayout.pSkipScrolling = !pIsOpen;
+  pLayout.pAutoSize = Flags & UI7MenuFlags_AlwaysAutoSize;
   pLayout.pScrollPadding = pCanResize() ? pIO.ResizeGripSize : 0.f;
   pLayout.WorkRect.x = pIO.MenuPadding.x;
   if (!(Flags & UI7MenuFlags_NoTitlebar)) {
@@ -548,8 +582,9 @@ PD_API bool Menu::BeginTreeNode(const ID& id) {
   });
   /** Yes this new function handler was created for tree nodes */
   r->AddInputHandler([=, this](IO* io, Container* self) {
-    if (io->InputHandler.DragObject(ID(Strings::FastHashCat(pID.GetName(), id.GetName())),
-                                    fvec4(self->FinalPos(), self->GetSize()))) {
+    if (io->InputHandler.DragObject(
+            ID(Strings::FastHashCat(pID.GetName(), id.GetName())),
+            fvec4(self->FinalPos(), self->GetSize()))) {
       if (io->InputHandler.DragReleased) {
         n->second = !n->second;
       }

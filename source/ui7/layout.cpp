@@ -81,6 +81,13 @@ PD_API bool Layout::ObjectWorkPos(fvec2& movpos) {
   return false;
 }
 
+PD_API float Layout::FrameWidth(float label_width) const {
+  const float width = IO.CurrentViewPort.pSize.z * 0.3f;
+  if (pAutoSize || Size.x == 0.f) return width;
+  const float avail = WorkRect.z - Cursor.x - label_width - IO.ItemSpace.x;
+  return std::clamp(avail, std::min(IO.MinItemWidth, width), width);
+}
+
 PD_API void Layout::AddObject(Container* obj) {
   obj->Init(&IO, &DrawList);
   obj->SetPos(AlignPosition(Cursor, obj->GetSize(), WorkRect, GetAlignment()));
@@ -278,8 +285,19 @@ PD_API void Layout::HandleScrolling() {
       pScrollVel = 0.f;
     }
     bool dragged = false;
+    const u32 sbg = Strings::FastHashCat("sbg", ID.GetName());
+    // Take over the drag of rows if they got moved far enough
+    auto& ih = IO.InputHandler;
+    if (ih.IsObjectDragged() && ih.DraggedObject == ih.ScrollableObject &&
+        ih.CurrentMenu == ih.FocusedMenu) {
+      for (int a = 0; a < 2; a++) {
+        if (need[a] && std::abs(Axis(ih.DragOffset, a)) > IO.ScrollThreshold) {
+          ih.DraggedObject = sbg;
+        }
+      }
+    }
     if (IO.InputHandler.DragObject(
-            UI7::ID(Strings::FastHashCat("sbg", ID.GetName())),
+            UI7::ID(sbg),
             fvec4(Pos + fvec2(WorkRect.x, WorkRect.y),
                   fvec2(WorkRect.z - WorkRect.x, WorkRect.w - WorkRect.y)))) {
       dragged = true;
@@ -331,6 +349,18 @@ PD_API void Layout::HandleScrolling() {
       off = std::min(off + spring, 0.f);
     }
   }
+}
+
+PD_API void Layout::Discard() {
+  for (Container* it : Objects) {
+    if (it->GetID() != 0 && !FindObject(it->GetID())) {
+      IDObjects.push_back(it);
+    }
+  }
+  Objects.clear();
+  FrontObjects.clear();
+  MaxPosition = 0.f;
+  CursorInit();
 }
 
 PD_API void Layout::Update() {
@@ -460,6 +490,7 @@ PD_API bool Layout::InputText(const std::string& label, std::string& text,
   }
   auto* it = static_cast<UI7::InputText*>(r);
   it->SetRef(&text);
+  it->SetFrameWidth(FrameWidth(it->LabelWidth(IO)));
   AddObject(r);
   return it->ConsumeChanged();
 }

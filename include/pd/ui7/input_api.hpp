@@ -154,6 +154,7 @@ class InputHandler {
   u32 CurrentMenu = 0;
   u32 HoveredMenu = 0;
   u32 DraggedObject = 0;
+  u32 ScrollableObject = 0;  ///< Held object that allows to scroll instead
   bool Blocked = false;         ///< No menu input (on screen keyboard open)
   u32 ActiveText = 0;           ///< InputText that is currently edited
   bool ActiveTextSeen = false;  ///< Active InputText was updated this frame

@@ -69,6 +69,7 @@ set(PD_SOURCES
     source/ui7/container/button.cpp
     source/ui7/container/checkbox.cpp
     source/ui7/container/coloredit.cpp
+    source/ui7/container/combo.cpp
     source/ui7/container/container.cpp
     source/ui7/container/dragdata.cpp
     source/ui7/container/dynobj.cpp

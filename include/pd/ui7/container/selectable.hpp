@@ -53,7 +53,12 @@ class PD_API Selectable : public Container {
     return tdim1.x * io.FontScale + io.FramePadding.x;
   }
 
-  bool IsPressed() const { return pressed; }
+  /** Only return true for 1 time */
+  bool IsPressed() {
+    bool r = pressed;
+    pressed = false;
+    return r;
+  }
 
   void HandleInput() override;
   void Draw() override;

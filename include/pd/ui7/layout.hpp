@@ -126,6 +126,8 @@ class PD_API Layout {
       r = new UI7::Slider<T>(label, data, this->IO, min, max, precision);
       r->SetID(id);
     }
+    auto* s = static_cast<UI7::Slider<T>*>(r);
+    s->SetFrameWidth(FrameWidth(s->LabelWidth(IO)));
     AddObject(r);
   }
   /**
@@ -160,6 +162,7 @@ class PD_API Layout {
   void PopFont() { IO.PopFont(); }
 
   bool ObjectWorkPos(fvec2& movpos);
+  float FrameWidth(float label_width) const;
 
   /**
    * Extended Object Add Func to Add Object in Front or disable
@@ -176,6 +179,8 @@ class PD_API Layout {
   void AddObject(Container* obj);
   Container* FindObject(u32 id);
   void ClearIDObjects() { IDObjects.clear(); }
+  /** Drop everything added since the last Update */
+  void Discard();
 
   fvec2 AlignPosition(fvec2 pos, fvec2 size, fvec4 area, UI7Align alignment);
 
@@ -244,6 +249,7 @@ class PD_API Layout {
   bool pScrollbarDragged[2] = {false, false};
   float pScrollPadding = 0.f;
   bool pSkipScrolling = false;
+  bool pAutoSize = false;  // Size depends on the content
 
   void pHandleScrollbar(int axis, const fvec2& view_end);
 

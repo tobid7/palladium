@@ -75,6 +75,39 @@ class PD_API Menu {
                  const std::string& hint = "", UI7InputTextFlags flags = 0) {
     return pLayout.InputText(label, text, hint, flags);
   }
+  /**
+   * Render a Dropdown with custom content
+   * @param label Title
+   * @param preview Text shown in the closed state
+   * @return Popup menu (nullptr if closed), requires EndCombo
+   */
+  Menu* BeginCombo(const std::string& label, std::string_view preview);
+  void EndCombo() { EndPopup(); }
+  /**
+   * Render a Dropdown (Combo)
+   * @param label Title
+   * @param current Index of selected item
+   * @param items List of strings (array, vector, ...)
+   * @return true if the selection changed
+   */
+  template <typename T>
+  bool Combo(const std::string& label, int& current, const T& items) {
+    const int count = static_cast<int>(std::size(items));
+    std::string_view preview;
+    if (current >= 0 && current < count) preview = items[current];
+    Menu* p = BeginCombo(label, preview);
+    if (!p) return false;
+    bool changed = false;
+    for (int i = 0; i < count; i++) {
+      if (p->Selectable(items[i], i == current)) {
+        changed = i != current;
+        current = i;
+        p->CloseCurrentPopup();
+      }
+    }
+    EndCombo();
+    return changed;
+  }
   void ColorEdit(const std::string& label, u32& clr);
   void ColorPicker(const std::string& label, u32& clr,
                    const u32* backup = nullptr);

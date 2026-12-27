@@ -34,6 +34,9 @@ PD_API void Selectable::HandleInput() {
   pressed = io->InputHandler.DragObject(this->GetID(), r) &&
             io->InputHandler.DragReleased;
   held = io->InputHandler.IsHeld(this->GetID());
+  if (held) {
+    io->InputHandler.ScrollableObject = this->GetID();
+  }
   hovered = io->InputHandler.IsHovered(this->GetID(), r);
   inp_done = true;
 }

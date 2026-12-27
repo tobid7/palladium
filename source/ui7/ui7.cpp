@@ -303,6 +303,8 @@ PD_API Menu* Context::BeginPopup(const ID& id) {
     m->pIsOpen = true;
     m->pIsShown = nullptr;
     if (p.Fresh) {
+      // cleanup popups that never get updated
+      m->pLayout.Discard();
       m->pLayout.Pos = p.Anchor;
       p.Fresh = false;
     }
@@ -568,6 +570,7 @@ PD_API void UI7::Context::StyleEditor(bool* show) {
     m->DragData("FramePadding", (float*)&pIO.FramePadding, 2, 0.f, 100.f);
     m->DragData("ItemSpace", (float*)&pIO.ItemSpace, 2, 0.f, 100.f);
     m->DragData("MinSliderSize", (float*)&pIO.MinSliderDragSize, 2, 1.f, 100.f);
+    m->DragData("MinItemWidth", &pIO.MinItemWidth, 1, 10.f, 200.f);
     m->DragData("FrameRounding", &pIO.FrameRounding, 1, 0.f, 20.f);
     m->DragData("ScrollbarSize", &pIO.ScrollbarSize, 1, 2.f, 40.f);
     m->DragData("ResizeGripSize", &pIO.ResizeGripSize, 1, 5.f, 60.f);
