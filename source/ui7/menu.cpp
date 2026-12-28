@@ -240,6 +240,17 @@ PD_API bool Menu::pTitleButtonPos(TitleButton b, fvec2& pos) const {
   return true;
 }
 
+PD_API float Menu::pRounding() const {
+  if (pIsMaximized) return 0.f;
+  float h = pLayout.Size.y - TitleBarHeight;
+  if (!pIsOpen) {
+    h = TitleBarHeight;
+  } else if (TitleBarHeight > 0.f) {
+    h = std::min(h, TitleBarHeight);
+  }
+  return std::clamp(h * 0.5f, 0.f, pIO.MenuRounding);
+}
+
 PD_API void Menu::SetMaximized(bool v) {
   if (v == pIsMaximized) return;
   if (v) {
@@ -376,7 +387,8 @@ PD_API void Menu::DrawBaseLayout() {
       *r = UI7::DynObj([=, this](IO* io, Li::Drawlist* l,
                                  UI7::Container* self) {
         l->SetLayer(21);
-        float g = io->ResizeGripSize;
+        const float rnd = pRounding();
+        float g = std::max(io->ResizeGripSize, rnd);
         UI7::ID gid(Strings::FastHashCat(pID.GetName(), "rszs"));
         UI7Color c = UI7Color_Button;
         if (io->InputHandler.IsHeld(gid)) {
@@ -386,7 +398,8 @@ PD_API void Menu::DrawBaseLayout() {
           c = UI7Color_ButtonHovered;
         }
         l->PathAdd(self->FinalPos() + self->GetSize() - fvec2(0, g));
-        l->PathAdd(self->FinalPos() + self->GetSize());
+        l->PathFastArcToN(self->FinalPos() + self->GetSize() - rnd, rnd, 0.f,
+                          M_PI * 0.5f, 8);
         l->PathAdd(self->FinalPos() + self->GetSize() - fvec2(g, 0));
         l->PathFill(io->Theme.Get(c), LiDrawFlags_AA);
         l->SetLayer(0);
@@ -403,10 +416,13 @@ PD_API void Menu::DrawBaseLayout() {
     if (!(Flags & UI7MenuFlags_NoBackground)) {
       DynObj* r = pIO.DynObjPool.Allocate();
       bool pop = Flags & UI7MenuFlags_Popup;
+      const float rnd = pRounding();
+      const LiPathRectFlags keep =
+          TitleBarHeight > 0.f ? LiPathRectFlags_KeepTop : LiPathRectFlags_None;
       *r = UI7::DynObj([=](IO* io, Li::Drawlist* l, UI7::Container* self) {
         l->SetLayer(0);
-        l->PathRectEx(self->FinalPos(), self->FinalPos() + self->GetSize(),
-                      10.f, LiPathRectFlags_KeepTop | LiPathRectFlags_KeepBot);
+        l->PathRectEx(self->FinalPos(), self->FinalPos() + self->GetSize(), rnd,
+                      keep);
         l->PathFill(io->Theme.Get(pop ? UI7Color_PopupBackground
                                       : UI7Color_Background));
       });
@@ -464,12 +480,14 @@ PD_API void Menu::DrawBaseLayout() {
   // Menu border
   if (pIO.ShowMenuBorder) {
     DynObj* r = pIO.DynObjPool.Allocate();
-    *r = UI7::DynObj([](IO* io, Li::Drawlist* l, UI7::Container* self) {
+    const float rnd = pRounding();
+    *r = UI7::DynObj([=](IO* io, Li::Drawlist* l, UI7::Container* self) {
       l->SetLayer(22);  // Over everything
       fvec2 p = self->FinalPos() + fvec2(0.5f);
       fvec2 s = self->GetSize() - fvec2(1.f);
-      l->PathRect(p, p + s, 0.f);
-      l->PathStroke(io->Theme.Get(UI7Color_Border), 1, LiDrawFlags_Close);
+      l->PathRect(p, p + s, rnd);
+      l->PathStroke(io->Theme.Get(UI7Color_Border), 1,
+                    LiDrawFlags_Close | (rnd > 0.f ? LiDrawFlags_AA : 0));
       l->SetLayer(0);
     });
     r->SetSize(pIsOpen ? pLayout.GetSize()
@@ -523,7 +541,6 @@ PD_API void Menu::Update() {
     pLayout.Flags |= UI7LayoutFlags_NoScrollbar;
   pLayout.pSkipScrolling = !pIsOpen;
   pLayout.pAutoSize = Flags & UI7MenuFlags_AlwaysAutoSize;
-  pLayout.pScrollPadding = pCanResize() ? pIO.ResizeGripSize : 0.f;
   pLayout.WorkRect.x = pIO.MenuPadding.x;
   if (!(Flags & UI7MenuFlags_NoTitlebar)) {
     TitleBarHeight = pIO.FontScale * pIO.Font->PixelHeight + pIO.MenuPadding.y;
@@ -533,6 +550,11 @@ PD_API void Menu::Update() {
     TitleBarHeight = 0.f;
     pLayout.WorkRect.y = pIO.MenuPadding.y;
   }
+  const float rnd = pRounding();
+  pLayout.pScrollPadding =
+      pCanResize() ? std::max(pIO.ResizeGripSize, rnd) : rnd;
+  pLayout.pScrollPaddingTop = TitleBarHeight > 0.f ? 0.f : rnd;
+  pLayout.pScrollPaddingLeft = rnd;
   pUpdateScrollAnim();
   // Make sure windows have fully rounded coords
   pLayout.FixCoords();
@@ -648,8 +670,10 @@ PD_API void Menu::pTitlebar() {  // calculate lost space of left and right to
         l->SetFont(self->GetFont());
         l->SetLayer(20);
         /** Header Bar */
-        l->DrawRectFilled(self->FinalPos(), self->GetSize(),
-                          io->Theme.Get(UI7Color_Header));
+        l->PathRectEx(self->FinalPos(), self->FinalPos() + self->GetSize(),
+                      pRounding(),
+                      pIsOpen ? LiPathRectFlags_KeepBot : LiPathRectFlags_None);
+        l->PathFill(io->Theme.Get(UI7Color_Header));
         l->SetLayer(21);
         const std::string title = pID.GetName();
         float x = left;

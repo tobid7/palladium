@@ -178,6 +178,7 @@ PD_API void Layout::pHandleScrollbar(int axis, const fvec2& view_end) {
   const float pad = IO.FloatingScrollbar ? Axis(IO.MenuPadding, axis) : 0.f;
   const float xpad = IO.FloatingScrollbar ? Axis(IO.MenuPadding, other) : 1.f;
   float start = (axis ? WorkRect.y - IO.MenuPadding.y : 1.f) + pad;
+  start += axis ? pScrollPaddingTop : pScrollPaddingLeft;
   float endpad = pScrollPadding;
   if (pScrollbarVisible[other]) endpad = std::max(endpad, sbs + xpad);
   float end = Axis(Size, axis) - 1.f - endpad - pad;

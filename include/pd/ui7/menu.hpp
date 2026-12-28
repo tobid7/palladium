@@ -220,6 +220,7 @@ class PD_API Menu {
     return !(Flags & (UI7MenuFlags_NoResize | UI7MenuFlags_AlwaysAutoSize)) &&
            !pIsMaximized;
   }
+  float pRounding() const;   // Corner rounding (0 if maximized)
   void pUpdateScrollAnim();  // Update animation
 };
 }  // namespace UI7

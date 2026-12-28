@@ -70,6 +70,7 @@ class PD_API IO {
   float ItemRowHeight = 0.f;
   float FrameRounding = 0.f;
   float TabRounding = 5.f;
+  float MenuRounding = 5.f;
   fvec2 ItemSpace = fvec2(5.f, 2.f);
   fvec2 MinSliderDragSize = 10.f;  // Min height (Vt) and Min Width (Hz)
   float MinItemWidth = 50.f;       // Min frame width (Combo, InputText, Slider)

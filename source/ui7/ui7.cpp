@@ -435,11 +435,8 @@ PD_API void Context::MetricsMenu(bool* show) {
     m->Label(std::format("NumVertices: {}", pIO.NumVertices));
     m->Label(std::format("NumIndices: {} -> {} Tris", pIO.NumIndices,
                          pIO.NumIndices / 3));
-    m->Label("Menus: " + std::to_string(pMenus.size()));
-    /** Section TimeTrace */
-    m->SeparatorText("TimeTrace");
-    if (m->BeginTreeNode("Traces (" +
-                         std::to_string(PD::TT::GetTraceMap().size()) + ")")) {
+    m->BeginTabBar("tabs");
+    if (m->Tab("TimeTrace")) {
       for (auto& it : PD::TT::GetTraceMap()) {
         if (m->BeginTreeNode(it.second.GetID())) {
           m->Label("Diff: " + UI7DTF(it.second.GetLastDiff()));
@@ -451,113 +448,116 @@ PD_API void Context::MetricsMenu(bool* show) {
           m->EndTreeNode();
         }
       }
-      m->EndTreeNode();
     }
-    m->SeparatorText("Palladium Info");
-    m->Label("Os Driver: {}", PD::Os::GetDriverName());
-    if (m->BeginTreeNode(
-            std::format("Gfx Driver: {}", PD::Gfx::GetDriverName()))) {
-      m->SeparatorText("Device Info");
-      m->Label("Renderer: {}", PD::Gfx::GetDeviceInfo().Renderer);
-      m->Label("Vendor: {}", PD::Gfx::GetDeviceInfo().Vendor);
-      m->Label("Version: {}", PD::Gfx::GetDeviceInfo().Version);
-      m->SeparatorText("Features");
-      if (PD::Gfx::GetFlags() & PDGfxBackendFlags_HasClipRect)
-        m->Label("ClipRects");
-      if (PD::Gfx::GetFlags() & PDGfxBackendFlags_ReqPow2)
-        m->Label("Texture As Pow of 2");
-      if (PD::Gfx::GetFlags() & PDGfxBackendFlags_ApproxSDF)
-        m->Label("SDF Approximation");
-      m->EndTreeNode();
+    if (m->Tab("Palladium Info")) {
+      m->Label("Os Driver: {}", PD::Os::GetDriverName());
+      if (m->BeginTreeNode(
+              std::format("Gfx Driver: {}", PD::Gfx::GetDriverName()))) {
+        m->SeparatorText("Device Info");
+        m->Label("Renderer: {}", PD::Gfx::GetDeviceInfo().Renderer);
+        m->Label("Vendor: {}", PD::Gfx::GetDeviceInfo().Vendor);
+        m->Label("Version: {}", PD::Gfx::GetDeviceInfo().Version);
+        m->SeparatorText("Features");
+        if (PD::Gfx::GetFlags() & PDGfxBackendFlags_HasClipRect)
+          m->Label("ClipRects");
+        if (PD::Gfx::GetFlags() & PDGfxBackendFlags_ReqPow2)
+          m->Label("Texture As Pow of 2");
+        if (PD::Gfx::GetFlags() & PDGfxBackendFlags_ApproxSDF)
+          m->Label("SDF Approximation");
+        m->EndTreeNode();
+      }
+      if (m->BeginTreeNode(
+              std::string(std::string("Input: ") + PD::Hid::GetDriverName()))) {
+        if (PD::Hid::GetFlags() & PDHidBackendFlags_HasKeyboard) {
+          m->Label("- Keyboard Supported");
+        }
+        if (PD::Hid::GetFlags() & PDHidBackendFlags_HasMouse) {
+          m->Label("- Mouse Supported");
+        }
+        if (PD::Hid::GetFlags() & PDHidBackendFlags_HasTouch) {
+          m->Label("- Touch Supported");
+        }
+        if (PD::Hid::GetFlags() & PDHidBackendFlags_HasGamepad) {
+          m->Label("- Gamepad Supported");
+        }
+        m->EndTreeNode();
+      }
     }
-    if (m->BeginTreeNode(
-            std::string(std::string("Input: ") + PD::Hid::GetDriverName()))) {
-      /* if (pIO.pCtx.Hid()->Flags & PD::HidDriver::Flags_HasKeyboard) {
-         m->Label("- Keyboard Supported");
-       }
-       if (pIO.pCtx.Hid()->Flags & PD::HidDriver::Flags_HasMouse) {
-         m->Label("- Mouse Supported");
-       }
-       if (pIO.pCtx.Hid()->Flags & PD::HidDriver::Flags_HasTouch) {
-         m->Label("- Touch Supported");
-       }
-       if (pIO.pCtx.Hid()->Flags & PD::HidDriver::FLags_HasGamepad) {
-         m->Label("- Gamepad Supported");
-       }*/
-      m->EndTreeNode();
-    }
-    /** Section IO */
-    m->SeparatorText("IO");
-    if (m->BeginTreeNode("Menus (" + std::to_string(pMenus.size()) + ")")) {
-      for (auto& it : pMenus) {
-        if (m->BeginTreeNode(it.second->pID.GetName())) {
-          m->Label("Name: " + it.second->pID.GetName());
-          m->Label(std::format("Pos: {}", it.second->pLayout.GetPosition()));
-          m->Label(std::format("Size: {}", it.second->pLayout.GetSize()));
-          m->Label(std::format("WorkRect: {}", it.second->pLayout.WorkRect));
-          m->Label(std::format("Cursor: {}", it.second->pLayout.Cursor));
-          if (m->BeginTreeNode(
-                  "ID Objects (" +
-                  std::to_string(it.second->pLayout.IDObjects.size()) + ")")) {
-            for (auto& jt : it.second->pLayout.IDObjects) {
-              m->Label(std::format("{:08X}", jt->GetID()));
+    if (m->Tab("UI7 / IO")) {
+      if (m->BeginTreeNode("Menus (" + std::to_string(pMenus.size()) + ")")) {
+        for (auto& it : pMenus) {
+          if (m->BeginTreeNode(it.second->pID.GetName())) {
+            m->Label("Name: " + it.second->pID.GetName());
+            m->Label(std::format("Pos: {}", it.second->pLayout.GetPosition()));
+            m->Label(std::format("Size: {}", it.second->pLayout.GetSize()));
+            m->Label(std::format("WorkRect: {}", it.second->pLayout.WorkRect));
+            m->Label(std::format("Cursor: {}", it.second->pLayout.Cursor));
+            if (m->BeginTreeNode(
+                    "ID Objects (" +
+                    std::to_string(it.second->pLayout.IDObjects.size()) +
+                    ")")) {
+              for (auto& jt : it.second->pLayout.IDObjects) {
+                m->Label(std::format("{:08X}", jt->GetID()));
+              }
+              m->EndTreeNode();
             }
             m->EndTreeNode();
           }
-          m->EndTreeNode();
         }
+        m->EndTreeNode();
       }
-      m->EndTreeNode();
-    }
-    if (m->BeginTreeNode("Active Menus (" +
-                         std::to_string(pCurrentMenus.size()) + ")")) {
-      for (auto& it : pCurrentMenus) {
-        if (m->BeginTreeNode(pMenus[it]->pID.GetName())) {
-          m->Label("Name: " + pMenus[it]->pID.GetName());
-          m->Label(std::format("Pos: {}", pMenus[it]->pLayout.GetPosition()));
-          m->Label(std::format("Size: {}", pMenus[it]->pLayout.GetSize()));
-          m->Label(std::format("WorkRect: {}", pMenus[it]->pLayout.WorkRect));
-          m->Label(std::format("Cursor: {}", pMenus[it]->pLayout.Cursor));
-          if (m->BeginTreeNode(
-                  "ID Objects (" +
-                  std::to_string(pMenus[it]->pLayout.IDObjects.size()) + ")")) {
-            for (auto& jt : pMenus[it]->pLayout.IDObjects) {
-              m->Label(std::format("{:08X}", jt->GetID()));
+      if (m->BeginTreeNode("Active Menus (" +
+                           std::to_string(pCurrentMenus.size()) + ")")) {
+        for (auto& it : pCurrentMenus) {
+          if (m->BeginTreeNode(pMenus[it]->pID.GetName())) {
+            m->Label("Name: " + pMenus[it]->pID.GetName());
+            m->Label(std::format("Pos: {}", pMenus[it]->pLayout.GetPosition()));
+            m->Label(std::format("Size: {}", pMenus[it]->pLayout.GetSize()));
+            m->Label(std::format("WorkRect: {}", pMenus[it]->pLayout.WorkRect));
+            m->Label(std::format("Cursor: {}", pMenus[it]->pLayout.Cursor));
+            if (m->BeginTreeNode(
+                    "ID Objects (" +
+                    std::to_string(pMenus[it]->pLayout.IDObjects.size()) +
+                    ")")) {
+              for (auto& jt : pMenus[it]->pLayout.IDObjects) {
+                m->Label(std::format("{:08X}", jt->GetID()));
+              }
+              m->EndTreeNode();
             }
             m->EndTreeNode();
           }
-          m->EndTreeNode();
         }
+        m->EndTreeNode();
       }
-      m->EndTreeNode();
+      // Well this are Li Drawlists now and they do not count their stats (yet)
+      /*if (m->BeginTreeNode("DrawLists (" +
+                           std::to_string(pIO.DrawListRegestry.size()) + ")")) {
+        for (auto &it : pIO.DrawListRegestry) {
+          if (m->BeginTreeNode(it.First.GetName())) {
+            m->Label("Vertices: " + std::to_string(it.Second->NumVertices));
+            m->Label("Indices: " + std::to_string(it.Second->NumIndices));
+            m->Label("Base Layer: " + std::to_string(it.Second->Base));
+            m->EndTreeNode();
+          }
+        }
+        m->EndTreeNode();
+      }*/
+      m->Label("io->Time: " + Strings::FormatMillis(pIO.Time.Get()));
+      m->Label(std::format("Delta: {:.3f}", pIO.Delta));
+      m->Label(std::format("Framerate: {:.2f}", pIO.Framerate));
+      m->Label(
+          std::format("Focused Menu: {:08X}", pIO.InputHandler.FocusedMenu));
+      m->Label(std::format("Dragged Object: {:08X}",
+                           pIO.InputHandler.DraggedObject));
+      m->Label(std::format("DragTime: {:.2f}s",
+                           pIO.InputHandler.DragTime.GetSeconds()));
+      m->Label(std::format("DragDestination: [{}]",
+                           pIO.InputHandler.DragDestination));
+      m->Label(std::format("DragSource: [{}]", pIO.InputHandler.DragSourcePos));
+      m->Label(std::format("DragPos: [{}]", pIO.InputHandler.DragPosition));
+      m->Label(
+          std::format("DragLastPos: [{}]", pIO.InputHandler.DragLastPosition));
     }
-    // Well this are Li Drawlists now and they do not count their stats (yet)
-    /*if (m->BeginTreeNode("DrawLists (" +
-                         std::to_string(pIO.DrawListRegestry.size()) + ")")) {
-      for (auto &it : pIO.DrawListRegestry) {
-        if (m->BeginTreeNode(it.First.GetName())) {
-          m->Label("Vertices: " + std::to_string(it.Second->NumVertices));
-          m->Label("Indices: " + std::to_string(it.Second->NumIndices));
-          m->Label("Base Layer: " + std::to_string(it.Second->Base));
-          m->EndTreeNode();
-        }
-      }
-      m->EndTreeNode();
-    }*/
-    m->Label("io->Time: " + Strings::FormatMillis(pIO.Time.Get()));
-    m->Label(std::format("Delta: {:.3f}", pIO.Delta));
-    m->Label(std::format("Framerate: {:.2f}", pIO.Framerate));
-    m->Label(std::format("Focused Menu: {:08X}", pIO.InputHandler.FocusedMenu));
-    m->Label(
-        std::format("Dragged Object: {:08X}", pIO.InputHandler.DraggedObject));
-    m->Label(std::format("DragTime: {:.2f}s",
-                         pIO.InputHandler.DragTime.GetSeconds()));
-    m->Label(
-        std::format("DragDestination: [{}]", pIO.InputHandler.DragDestination));
-    m->Label(std::format("DragSource: [{}]", pIO.InputHandler.DragSourcePos));
-    m->Label(std::format("DragPos: [{}]", pIO.InputHandler.DragPosition));
-    m->Label(
-        std::format("DragLastPos: [{}]", pIO.InputHandler.DragLastPosition));
     EndMenu();
   }
 }
@@ -575,6 +575,7 @@ PD_API void UI7::Context::StyleEditor(bool* show) {
       m->DragData("MinItemWidth", &pIO.MinItemWidth, 1, 10.f, 200.f);
       m->DragData("FrameRounding", &pIO.FrameRounding, 1, 0.f, 20.f);
       m->DragData("TabRounding", &pIO.TabRounding, 1, 0.f, 20.f);
+      m->DragData("MenuRounding", &pIO.MenuRounding, 1, 0.f, 20.f);
       m->DragData("ScrollbarSize", &pIO.ScrollbarSize, 1, 2.f, 40.f);
       m->DragData("ResizeGripSize", &pIO.ResizeGripSize, 1, 5.f, 60.f);
       m->DragData("OverScroll Modifier", &pIO.OverScrollMod, 1, 0.01f,

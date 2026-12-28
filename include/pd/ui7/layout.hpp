@@ -261,6 +261,8 @@ class PD_API Layout {
   bool pScrollbarVisible[2] = {false, false};
   bool pScrollbarDragged[2] = {false, false};
   float pScrollPadding = 0.f;
+  float pScrollPaddingTop = 0.f;
+  float pScrollPaddingLeft = 0.f;
   bool pSkipScrolling = false;
   bool pAutoSize = false;  // Size depends on the content
 
