@@ -47,7 +47,7 @@ class PD_API DragData : public Container {
    * @param precision for float and double to set precision
    */
   DragData(const std::string& label, T* data, size_t num_elms, UI7::IO& io,
-           T min = std::numeric_limits<T>::min(),
+           T min = std::numeric_limits<T>::lowest(),
            T max = std::numeric_limits<T>::max(), T step = 1,
            int precision = 1) {
     // PD::Assert(data != nullptr, "Input Data Address is null!");

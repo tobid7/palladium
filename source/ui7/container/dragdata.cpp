@@ -56,10 +56,16 @@ PD_API void DragData<T>::HandleInput() {
     if (io->InputHandler.DragObject(
             this->GetID() + i + 1,
             fvec4(FinalPos() + fvec2(off_x, 0), tdim + io->FramePadding))) {
-      data[i] = std::clamp(
-          T(data[i] + (step * (io->InputHandler.DragPosition.x -
-                               io->InputHandler.DragLastPosition.x))),
-          this->min, this->max);
+      const double v =
+          data[i] + double(step) * (io->InputHandler.DragPosition.x -
+                                    io->InputHandler.DragLastPosition.x);
+      if (v <= double(this->min)) {
+        data[i] = this->min;
+      } else if (v >= double(this->max)) {
+        data[i] = this->max;
+      } else {
+        data[i] = T(v);
+      }
     }
     off_x += tdim.x + io->ItemSpace.x + io->FramePadding.x;
   }

@@ -104,7 +104,7 @@ class PD_API Layout {
    */
   template <typename T>
   void DragData(const std::string& label, T* data, size_t num_elms = 1,
-                T min = std::numeric_limits<T>::min(),
+                T min = std::numeric_limits<T>::lowest(),
                 T max = std::numeric_limits<T>::max(), T step = 1,
                 int precision = 1) {
     u32 id = Strings::FastHashCat("drd", label, (uintptr_t)data);
