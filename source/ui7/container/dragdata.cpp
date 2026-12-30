@@ -26,15 +26,6 @@ SOFTWARE.
 
 namespace PD {
 namespace UI7 {
-// Setup Supported Datatypes (Probably making this Object
-// header only to not care about datatype support)
-template class PD_API DragData<float>;
-template class PD_API DragData<int>;
-template class PD_API DragData<double>;
-template class PD_API DragData<u8>;
-template class PD_API DragData<u16>;
-template class PD_API DragData<u32>;
-template class PD_API DragData<u64>;
 template <typename T>
 PD_API void DragData<T>::HandleInput() {
   /// Ensure to only check input once
@@ -136,5 +127,14 @@ PD_API void DragData<T>::Update() {
   }
   this->SetSize(vec2(tdim.x + off_x, tdim.y + io->FramePadding.y));
 }
+// Setup Supported Datatypes (Probably making this Object
+// header only to not care about datatype support)
+template class PD_API DragData<float>;
+template class PD_API DragData<int>;
+template class PD_API DragData<double>;
+template class PD_API DragData<u8>;
+template class PD_API DragData<u16>;
+template class PD_API DragData<u32>;
+template class PD_API DragData<u64>;
 }  // namespace UI7
 }  // namespace PD

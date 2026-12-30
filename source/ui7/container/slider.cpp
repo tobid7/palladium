@@ -26,15 +26,6 @@ SOFTWARE.
 
 namespace PD {
 namespace UI7 {
-// Setup Supported Datatypes (Probably making this Object
-// header only to not care about datatype support)
-template class PD_API Slider<float>;
-template class PD_API Slider<int>;
-template class PD_API Slider<double>;
-template class PD_API Slider<u8>;
-template class PD_API Slider<u16>;
-template class PD_API Slider<u32>;
-template class PD_API Slider<u64>;
 template <typename T>
 PD_API void Slider<T>::HandleInput() {
   /// Ensure to only check input once
@@ -117,5 +108,14 @@ PD_API void Slider<T>::Update() {
   this->SetSize(
       fvec2(width + tdim.x + io->ItemSpace.x * 2, tdim.y + io->FramePadding.y));
 }
+// Setup Supported Datatypes (Probably making this Object
+// header only to not care about datatype support)
+template class PD_API Slider<float>;
+template class PD_API Slider<int>;
+template class PD_API Slider<double>;
+template class PD_API Slider<u8>;
+template class PD_API Slider<u16>;
+template class PD_API Slider<u32>;
+template class PD_API Slider<u64>;
 }  // namespace UI7
 }  // namespace PD
