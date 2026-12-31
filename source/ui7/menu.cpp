@@ -571,18 +571,19 @@ PD_API bool Menu::BeginTreeNode(const ID& id) {
   }
   fvec2 pos = pLayout.Cursor;
   fvec2 tdim = pIO.Font->GetTextBounds(id.GetName().c_str(), pIO.FontScale);
-  fvec2 szs = tdim + fvec2(pIO.ItemSpace.x + 10, 0);
+  const float as = pIO.ItemRowHeight * 0.5f;  // Arrow size
+  fvec2 szs = tdim + fvec2(pIO.ItemSpace.x + as, 0);
 
   if (n->second) {
-    pLayout.InitialCursorOffset += 10.f;
+    pLayout.InitialCursorOffset.x += as;
   }
 
   // Object
   DynObj* r = pIO.DynObjPool.Allocate();
   *r = UI7::DynObj([=, this](IO* io, Li::Drawlist* l, Container* self) {
     l->SetFont(self->GetFont());
-    fvec2 ts = self->FinalPos() + fvec2(0, 7);
-    fvec2 pl[2] = {fvec2(10, 5), fvec2(0, 10)};
+    fvec2 ts = self->FinalPos() + fvec2(0, (self->GetSize().y - as) * 0.5f);
+    fvec2 pl[2] = {fvec2(as, as * 0.5f), fvec2(0, as)};
     if (n->second) {
       float t = pl[0].y;
       pl[0].y = pl[1].x;
@@ -599,7 +600,7 @@ PD_API bool Menu::BeginTreeNode(const ID& id) {
     l->DrawTriangleFilled(ts, ts + pl[0], ts + pl[1], io->Theme.Get(c),
                           LiDrawFlags_AA);
 
-    l->DrawText(self->FinalPos() + fvec2(10 + io->ItemSpace.x, 0),
+    l->DrawText(self->FinalPos() + fvec2(as + io->ItemSpace.x, 0),
                 id.GetName().c_str(), io->Theme.Get(UI7Color_Text));
   });
   /** Yes this new function handler was created for tree nodes */
@@ -621,8 +622,9 @@ PD_API bool Menu::BeginTreeNode(const ID& id) {
 }
 
 PD_API void Menu::EndTreeNode() {
-  pLayout.InitialCursorOffset.x -= 10.f;
-  pLayout.Cursor.x -= 10.f;
+  const float as = pIO.ItemRowHeight * 0.5f;
+  pLayout.InitialCursorOffset.x -= as;
+  pLayout.Cursor.x -= as;
   if (pLayout.InitialCursorOffset.x < 0.f) {
     pLayout.InitialCursorOffset.x = 0.f;
   }
