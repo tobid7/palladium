@@ -1,6 +1,6 @@
 /*
 MIT License
-Copyright (c) 2024 - 2026 René Amthor (tobid7)
+Copyright (c) 2024 - 2027 René Amthor (tobid7)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -406,7 +406,7 @@ PD_API void Context::AboutMenu(bool* show) {
   if (auto m = BeginMenu("About UI7", UI7MenuFlags_VtScrolling, show)) {
     m->Label("Palladium UI7 " + GetVersion());
     m->Separator();
-    m->Label("(c) 2023-2026 René Amthor");
+    m->Label("(c) 2023-2027 René Amthor");
     m->Label("UI7 is licensed under the MIT License.");
     m->Label("See LICENSE for more information.");
     static bool show_build;
